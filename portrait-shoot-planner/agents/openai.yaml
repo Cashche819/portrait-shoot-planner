@@ -1,0 +1,4 @@
+interface:
+  display_name: "人像摄影策划助手"
+  short_description: "从人物、实景和天气出发，筛选连续摆姿组图，交付一份离线可编辑的现场 PPT"
+  default_prompt: "请用 $portrait-shoot-planner 帮我策划一次人像拍摄。先问缺少的资料，确认风格后完成勘景、选片和一份完整的现场 PPT。"

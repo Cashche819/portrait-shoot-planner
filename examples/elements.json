@@ -1,0 +1,29 @@
+{
+  "sites": {
+    "A": {
+      "sites": [
+        {"caption": "示例长椅，左侧没有靠背"},
+        {"caption": "示例宽台阶，右侧平台可俯拍"}
+      ]
+    }
+  },
+  "sections": [
+    {
+      "name": "虚构广场",
+      "keys": ["A"],
+      "targets": [
+        {
+          "name": "长椅", "groundIndex": 0, "feature": "凳面端部可撑手",
+          "status": "已核实", "motion": "侧坐 手撑凳面", "wanted": ["坐姿"],
+          "shot": "斜前平拍 对角线"
+        },
+        {
+          "name": "宽台阶", "groundIndex": 1, "feature": "阶面高低错落",
+          "status": "条件可用", "fallback": "仅在干燥且不挡路时使用，拥挤就回长椅",
+          "term": "台阶", "motion": "坐姿 伸腿", "wanted": ["坐姿"], "shot": "侧上方俯拍 折线"
+        },
+        {"name": "临时围栏", "status": "排除", "fallback": "不可倚靠，改用长椅"}
+      ]
+    }
+  ]
+}
