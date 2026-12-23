@@ -1,66 +1,95 @@
 # Portrait Shoot Planner · 人像摄影策划
 
-**v0.5.0 · 私有内测**　[版本记录](CHANGELOG.md) · [贡献指南](CONTRIBUTING.md) · [安全与隐私](SECURITY.md)
+**v0.5.0 · 公开试用，暂未授予开源许可**　[下载项目 ZIP](https://github.com/Cashche819/portrait-shoot-planner/archive/refs/heads/main.zip) · [提交反馈](https://github.com/Cashche819/portrait-shoot-planner/issues/new?template=feedback.md) · [版本记录](CHANGELOG.md)
 
-按拍摄现场可用的元素，帮摄影师把“这张照片很好看”变成“模特怎么动、相机放在哪、画面怎么取”。每组动作都能对照一张实景、一组参考和一句中文口令。
+给摄影师的拍前策划 Skill。从现场能看见的长椅、台阶、栏杆、建筑和光影出发，找模特能照着做的动作。每组参考把实景、摆姿示范、引导口令和摄影师机位放在同一页，现场用一份离线 PPTX 查阅。
 
-给摄影师试用的中文 Codex Skill。助手负责理解照片、核对来源、选片与撰写方案。脚本负责排版、部分校验和可选的网页检索。逐时天气可用 forecast.py 单独查询，人物分析和视觉判断由助手完成。
+## 快速安装
 
-## 快速体验
+### WorkBuddy 项目安装
 
-在有仓库访问权限的电脑上运行以下命令。离线示例只需 Python 3.9+，不会登录平台、发起检索或上传照片。
+先安装 [Node.js](https://nodejs.org/zh-cn/download)（22.20.0 或更高版本，含 npm 和 npx）和 [Git](https://git-scm.com/downloads)。在 WorkBuddy 将要打开的**拍摄项目文件夹**里打开终端，运行下面一行。首次运行需要联网，已有同名技能时请先备份个人配置。
 
 ```sh
-git clone https://github.com/Cashche819/portrait-shoot-planner.git
-cd portrait-shoot-planner
+npx -y skills@1.12.2 add Cashche819/portrait-shoot-planner --skill portrait-shoot-planner -a codebuddy --copy -y
+```
+
+这里用 npm 的 `npx` 运行 [Vercel Skills CLI](https://github.com/vercel-labs/skills)，从本仓库复制 Skill。无需单独安装同名 npm 包。命令只作用于当前项目，两个 `-y` 分别确认运行工具和安装技能。
+
+1. 看到 `Installed 1 skill` 后，确认项目中有 `.codebuddy/skills/portrait-shoot-planner/SKILL.md`。
+2. 在 WorkBuddy 中打开同一个项目，新建对话，发送下方试用口令。
+3. 若没有识别，先核对打开的目录和技能启用状态。这个 CLI 版本使用 `-a codebuddy`，不识别 `-a workbuddy`。参见 [WorkBuddy 项目配置](https://wb.tencentbuddy.com/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Project)。
+
+### 试用口令
+
+> 请使用 portrait-shoot-planner 为我策划一场人像外拍。先询问缺少的必要信息，再分析人物和服化道。勘景后按现场元素找不同姿势、机位和构图的参考图。先说明当前环境能否检索图片和生成 PPTX。
+
+### ZIP 安装
+
+不能直接从 GitHub 安装时，可让朋友发送本项目的 ZIP 文件。解压后找到内含 `SKILL.md`、`references/`、`scripts/` 和 `assets/` 的 `portrait-shoot-planner` 文件夹。GitHub 下载的最外层目录还包含 README 和测试，不能直接当作单个技能包。
+
+- **不使用终端**　将内层文件夹完整复制到项目的 `.codebuddy/skills/`。也可将内层技能文件夹单独压缩为 ZIP，在 WorkBuddy 的「技能 → 添加技能 → 上传技能」中尝试导入，随后检查「已安装」。参见 [WorkBuddy 上传技能说明](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market)。
+- **使用本地文件安装**　先把内层文件夹放到拍摄项目根目录，在该目录运行下面一行。首次运行 npx 仍可能需要联网获取工具。
+
+```sh
+npx -y skills@1.12.2 add ./portrait-shoot-planner -a codebuddy --copy -y
+```
+
+### 其他 Agent
+
+把上面命令中的 `-a codebuddy` 替换为对应参数。下表列出 CLI 1.12.2 接受的名称，安装路径由工具选择。
+
+| 客户端 | 安装参数 |
+| --- | --- |
+| WorkBuddy 项目 / CodeBuddy | `-a codebuddy` |
+| Trae 国内版 | `-a trae-cn` |
+| Qoder 国内版 | `-a qoder-cn` |
+| 通义灵码 | `-a lingma` |
+| Qwen Code | `-a qwen-code` |
+| Kimi Code CLI | `-a kimi-code-cli` |
+| Codex | `-a codex` |
+| Claude Code | `-a claude-code` |
+
+**验证范围**　已在 macOS 隔离目录用 `-a codebuddy` 验证 GitHub 和本地安装、文件完整性及离线检索词示例。WorkBuddy 界面导入和各客户端完整拍摄流程尚未逐一验证。安装 Skill 不会自动配置浏览器登录、Python 库或演示文稿运行环境。
+
+## 第一次拍摄
+
+助手先核对拍摄对象、具体地点、当地日期和时段。可补充风格、服装、器材和 3–5 张本人满意的旧照，没有旧照也能开始。使用本人的授权资料，勿把真实照片或简报提交到本仓库。
+
+> 周日下午 15:30–17:30 拍一位经验较少的女生，地点是我接下来提供的公园。喜欢自然回眸，单套衣服，只拍室外。请先检查还缺什么资料。
+
+| 阶段 | 现场要解决的问题 |
+| --- | --- |
+| 人物和造型 | 本人偏好是什么？服装适合哪些动作？ |
+| 实景和天气 | 哪些设施能安全使用？风向、光线和步行时间如何影响顺序？ |
+| 按元素找图 | 长椅能否示范侧坐、撑手和起身？台阶能否分别俯拍和仰拍？ |
+| 现场 PPTX | 同页对照实景与动作，给出引导口令、退距、构图、备选和出门清单。 |
+
+[首轮问询](portrait-shoot-planner/references/intake.md) · [人物与造型](portrait-shoot-planner/references/person-styling.md) · [机位档案](portrait-shoot-planner/references/scouting.md) · [按元素选片](portrait-shoot-planner/references/elements.md) · [选片验收](portrait-shoot-planner/references/selection.md)
+
+## 依赖和功能边界
+
+- **基础检查**　Python 3.9+。需要图像校验时安装 Pillow，站内检索还需 Google Chrome 和 Playwright。以下命令在解压或克隆后的仓库根目录执行，建议使用独立虚拟环境。Windows 可按环境将 `python3` 换成 `py`。
+- **站内检索**　[小红书与微信公众号](portrait-shoot-planner/references/social-search.md) 需要网络及本人可用的登录状态。仅在平台官方窗口登录。站点受限时应说明缺口。气象预报另需联网，已生成的 PPTX 不会自动更新。
+- **导出 PPTX**　默认模板依赖 Codex 演示环境中的 `@oai/artifact-tool` 和 `container_tools`，本仓库不附带该运行时。其他 Agent 可使用自身可用的 PPTX 工具，具体效果需实测。参见 [制作与验收](portrait-shoot-planner/references/powerpoint.md)。
+
+```sh
+python3 -m pip install -r requirements.txt -r requirements-search.txt
+python3 portrait-shoot-planner/scripts/workflow.py doctor
+```
+
+## 离线验证与反馈
+
+在仓库根目录使用 Python 标准库运行下方命令，不会访问社交平台或上传图片。
+
+```sh
 python3 portrait-shoot-planner/scripts/workflow.py queries examples/elements.json
 ```
 
-[虚构广场样例](examples/elements.json) 会生成两组候选词，例如“长椅 侧坐 手撑凳面 斜前平拍 对角线”。潮湿的台阶有备选，临时围栏已排除。实际拍摄时先核查现场可用性，再由助手搜图、选片和编排。
+[虚构广场样例](examples/elements.json) 应输出长椅、宽台阶两组检索词，并排除临时围栏。生成检索词不代表已经搜到图片。个人设备偏好可按 [输入说明](portrait-shoot-planner/assets/input.md) 在本机设置。
 
-## 第一次对话
+欢迎反馈客户端、系统版本、安装方式、预期与实际结果。Issue 内容公开，请使用虚构示例。不要上传模特照片、精确行程、带个人信息的 PPT、登录资料或私人链接。详见 [安全与隐私](SECURITY.md) 和 [测试指南](CONTRIBUTING.md)。
 
-新建完整策划时，助手先核对拍谁、在哪里、当地哪天和什么时段拍。未给的关键资料先问清楚。建议提供 3–5 张模特本人喜欢的旧照，附最喜欢的一张和原因，没有照片也能启动。逐时风向与阵风优先。摄影师版提供分项器材核对，按相机或手机调整，提供可编辑、离线查看的 PowerPoint 清单。
+## 许可状态
 
-[首轮提问与开工条件](portrait-shoot-planner/references/intake.md) 说明如何处理缺失与冲突。intake.py 只检查字段格式，地点、时间和原始资料仍需助手核对。排版工具可单独运行，演示数据不会被当作实际简报。
-
-## 交付格式
-
-默认交付单个可编辑 .pptx，包含场地、动线、造型、组图、逐图口令和摄影师出门清单。图片嵌入文件，来源放在对应页的备注。需要独立模特版时只使用核准的共享资料。测试包不含私人配置或本次拍摄资料。
-
-## 用自己的案例
-
-将内层 portrait-shoot-planner 文件夹复制到 Codex 的技能目录，默认是 ~/.codex/skills/。若有同名技能，先独立备份，避免覆盖私人配置。也可在独立项目里让 Codex 直接读取 portrait-shoot-planner/SKILL.md。示例请求如下。
-
-> 用 $portrait-shoot-planner 策划一场人像外拍。周日下午，地点是我提供的公园。模特喜欢旧照里的回头表情，想拍安静的生活感，全程一套衣服，只拍室外。请先分析人物和服化道，结合机位与光线找能照着做的组照。
-
-[输入约定](portrait-shoot-planner/assets/input.md) · [人物与造型](portrait-shoot-planner/references/person-styling.md) · [机位档案](portrait-shoot-planner/references/scouting.md)
-
-## 依赖与限制
-
-- 带图的离线方案、风格提案和摆姿册需要 Pillow。建议在虚拟环境运行 python3 -m pip install -r requirements.txt。图片和 JSON 在测试包外的私人工作目录准备。只处理已核实、允许使用的素材。
-- [可选站内搜索](portrait-shoot-planner/references/social-search.md) 需要本机 Google Chrome 和 Playwright 1.51+。安装可选依赖后执行 python3 tests/test_search.py 测试本地模拟页面，无需登录。已在一台已登录的 Mac 上实测两站的关键词检索、原页打开和多图加载。其他设备请用自己的账号复测。不可用时保留来源缺口，继续获准的公开检索。视频取帧的 frame.swift 只适用于 macOS，可改用已有 ffmpeg。
-- 使用支持本地 PPTX 的演示文稿工具。随附可选的 field.mjs 模板依赖含 @oai/artifact-tool 和 container_tools 的 Codex 演示环境，未捆绑运行时。详见 [PowerPoint 制作与验收](portrait-shoot-planner/references/powerpoint.md)。检查工具 check_pptx.py 仅需 Python 标准库。检索和预报依赖网络，已导出的文件不会自动更新。
-- 本仓库目前仅供受邀内测，尚未授予开源许可。请勿公开发布或转发。站内检索的上游项目见上述操作说明，未附带第三方仓库、摄影作品、实际账号或登录凭据。
-
-## 试用时请检查
-
-先只给时间地点，检查是否主动询问拍摄对象并暂停。再补充模特情况与已定风格，检查是否直接推进。检查是否把假设写成事实、能否找到机位、单套服装能否完成动作、模特版是否仅含可分享信息。反馈时请附系统、版本、输入条件、预期与实际差异。请勿上传真实人物资料、定位、缓存或私人链接。
-
-## 按实景指导摆姿
-
-[逐元素检索与验收](portrait-shoot-planner/references/elements.md) 从实景支点和线条生成检索词，区分拍摄方向和机位高度。默认完整外拍逐站核对姿态、构图和支点变化。动作页并排展示实景、示范、口令及摄影师拍法。程序检查标注，画面适配需要逐图复核。0.4 版清单重做前按新字段补标，原 PPT 保留。
-
-## 站内搜索
-
-修复微信正文加载后图片地址变化造成的大图漏计。小红书侧栏收起时，登录框消失后用原查询确认结果。
-
-运行 [站内搜索](portrait-shoot-planner/references/social-search.md) 中的带词登录命令，扫码后会在同一次会话检查公开原页。程序分别记录搜索卡片、独立链接、已打开正文、已加载多图的页数。使用者仍须实际审图。新正式版默认拦截新浪来源占多数的摆姿方案。机器未登录时无法验证真实命中，其他用户仍需用自己的账号核对。分发包仅含脚本、文档和模拟测试。
-
-## 试用流程
-
-[现场版字段和命令](portrait-shoot-planner/references/powerpoint.md) · [选片判断及权重](portrait-shoot-planner/references/selection.md)。请在独立项目让 Codex 按 Skill 完成问询和制作，无需摄影师自己写 JSON。在本机安装的 Skill 目录内复制 assets/profile.example.json 为 assets/personal.json 可填写偏好和常用器材，切勿提交该私有文件。助手仅在用户授权时记录匿名反馈。
-
-先用空白简报验证 ASK，再用无风格简报验证 PROPOSE，选定后检查完整 PPT。运行 python3 -B -m unittest discover -s tests 执行测试（包含可选 Chrome 测试）。真实站内权限与模拟测试分开报告。安装目录只需内层同名文件夹。版本写在 VERSION，发布包不包含商业图库、个人影像、平台会话、真实测试输出和私有配置。
-
-0.4.1 新增 360 搜索线索与逐帧景别检查。公共网页、公众号具名转载、微信原文分别记录。授权范围见制作约定，内部阅片稿不得随 Skill 分发。
+仓库公开供试用和反馈，暂未授予开源许可。请分享本仓库链接。第三方作品、平台内容和本地运行时不随项目分发。
