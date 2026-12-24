@@ -90,7 +90,7 @@ class Editions(unittest.TestCase):
             d['share']['photos']=[dict(d['extra'][0],**patch)]
             with self.assertRaisesRegex(ValueError,'分享许可'):client(d,Path('.'),False)
         d['share'].update(photos=[dict(d['extra'][0],share_ok=True,origin='秘密')]*5,demo='示范')
-        p=client(d,Path('.'),False)
+        p=client(d,Path('.'),False,readback=True)
         self.assertEqual(len(p['pages']),4)
         self.assertNotIn('秘密',str(p))
         d['share']['title']='模特身高'

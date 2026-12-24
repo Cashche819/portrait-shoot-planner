@@ -19,7 +19,7 @@ def project(final=False):
                 t=dict(a,file=f'pose{len(refs)}.jpg')
                 r['refs'][j]=t
                 refs.append(dict(t,share_ok=True,caption='参考'))
-    d['share'].update(photos=refs[:16],stories=[dict(title='树下',tip='看我',count=n)for n in (3,3,2,3)])
+    d['share'].update(source='references',reference_request='本次另用已授权参考图',photos=refs[:16],stories=[dict(title='树下',tip='看我',count=n)for n in (3,3,2,3)])
     return d
 
 def pair(d):
@@ -41,6 +41,18 @@ class Compact(unittest.TestCase):
         self.assertIn('试拍墙',str(pro['pages'][-4]['items']))
         del d['digest']
         self.assertEqual(pro['pages'][:-4],compile_plan(d)['pages'][:len(pro['pages'])-4])
+    def test_guest_opening_and_legacy(self):
+        d=project()
+        pro,g=pair(d)
+        first,last=g['pages'][0],g['pages'][-1]
+        self.assertEqual(first['kind'],'welcome')
+        self.assertIn('风格参考',str(first))
+        self.assertIn(d['share']['warmup'],str(first))
+        self.assertNotIn(d['share']['meeting'],str(first))
+        self.assertIn(d['share']['route'],str(last))
+        del d['share']['source'],d['share']['reference_request']
+        old=client(d,Path('.'),False,pro['pages'],readback=True)
+        self.assertEqual(old['pages'][0]['kind'],'start')
     def test_refuse_wrong_photo(self):
         for update in [dict(file='test.png'),dict(file='pose1.jpg'),dict(url='https://example.org/other'),
                        dict(share_ok=False),dict(rights='reference_only'),dict(license='不同授权')]:

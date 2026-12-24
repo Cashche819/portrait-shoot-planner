@@ -20,7 +20,7 @@ python3 "$S/scripts/workflow.py" visit field.json
 ```
 完整外拍 directing 的 --out 是两版共同的名称前缀，不额外生成同名文件。定稿后后缀为「摄影师版-拍摄定稿」和「客人版-拍摄安排」。风格提案与指定局部任务使用原单文件导出。
 
-audit 查看 stations[].points 中各点的 scales、missing、supplement。按缺档补搜，再复查动作、机位与构图，检查 target_remaining、book、visit_gaps 和 guest。定稿要消除实勘和内容缺口。target 是扩充选片目标，不能用低质图凑数。双版以 editions.md 的 digest 和 share 为准。检查 appendix_pages、guest.stories、guest.pictures 与 guest.warnings。缺图先补搜，禁止用旧模板替代。逐页核对两份导出结果，包含播放顺序、图片边缘、备注和发给客人的隐私。
+audit 查看 stations[].points 中各点的 scales、missing、supplement。按缺档补搜，再复查动作、机位与构图，检查 target_remaining、book、visit_gaps 和 guest。定稿要消除实勘和内容缺口。target 是扩充选片目标，不能用低质图凑数。双版以 editions.md 的 digest 和 share 为准。检查 appendix_pages、guest.stories、guest.pictures 与 guest.warnings。摄影师参考缺图先补搜，客人版可展示的自摄作品不足就缩编。guest.status 为 NEEDS_PORTFOLIO 时本次只生成摄影师版，待补图后另用新版本名导出。逐页核对两份导出结果，包含播放顺序、图片边缘、备注和发给客人的隐私。
 
 start 空输入返回 ASK 及问题，退出码 2。其余资料按 intake.md 核对。doctor 只检查依赖路径，网络登录与实际导出须单独验证。Python 3.9+ 和 Pillow。build 需要支持 Presentations 的本地 Codex 环境，自动找默认安装，可设置 NODE、PY、PRES、RUNTIME_NODE_MODULES 为对应绝对路径。PRES 包含 container_tools，Node 模块目录含 @oai/artifact-tool。没有该环境时用其他可用演示工具制作同等可编辑成果，依然检查实际文件。禁止把脚本当成方案交付。
 

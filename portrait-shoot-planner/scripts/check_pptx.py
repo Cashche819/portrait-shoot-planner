@@ -54,7 +54,8 @@ def inspect(file,manifest=None,guest=False,expected=None):
                 plan=expected
             elif guest:
                 from editions import client
-                plan=client(d,Path(manifest).parent,False)['pages']
+                legacy='source' not in d['share'] and not any(x.get('portfolio_ok') for x in d['share'].get('photos',[]))
+                plan=client(d,Path(manifest).parent,False,readback=legacy)['pages']
             else:
                 if '摄影师版-' in Path(file).name:d.setdefault('stage','scout')
                 plan=build(d,Path(manifest).parent,False,readback=True)['pages']

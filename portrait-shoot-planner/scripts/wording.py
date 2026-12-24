@@ -27,6 +27,12 @@ def review(pages, data):
                 flag(field, '核对是否有具体动作或画面依据，保留原话')
 
         read('标题', title)
+        if kind=='show' and page.get('kind') in ('welcome','story'):
+            invitation=' '.join([title,*[v for row in page['items'] for v in row]])
+            if CAMERA.search(invitation) or re.search(r'请务必|必须|届时|按要求|注意事项|按时抵达|拍摄流程|配合摄影师|拍摄须知|情绪价值|做最好的自己|松弛感拉满',invitation):
+                flag('客人版','换成照片里能看见的瞬间。时间和要求留到最后，技术提示留给摄影师')
+            if page.get('kind')=='story' and re.search(r'抬头|低头|转身|看镜头|收下巴|挺胸|看我',invitation) and not re.search('我会|我想|我们|咱们|想试|要是|如果',invitation):
+                flag('客人版','读起来像摆姿口令吗？写摄影师想留下的神情，给对方选择')
         if kind == 'site':
             station = {}
             i = page['index']

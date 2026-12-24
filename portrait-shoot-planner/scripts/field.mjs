@@ -94,6 +94,7 @@ function text(p,name,value,x,y,w,h,s){
 const cream='#F8F5EE',brown='#60452F',charcoal='#292923';
 const spread=(name,x,y,w,h,pt)=>layout(name,[['标题',box(x,y,w,h),style(pt,false,charcoal)]],cover);
 const templates={
+ welcome:spread('往期作品',540,86,700,101,38),together:spread('见面前',43,20,1188,90,32),
  start:spread('拍摄提案',540,84,700,100,40),look:spread('衣服与妆发',52,50,560,104,37),
  meet:spread('集合安排',532,44,695,93,37),story:spread('场景组图',42,15,1180,79,32),
  dark:layout('横幅对照',[['标题',box(44,522,1174,82),style(32,false,cream)]],cover)
@@ -117,7 +118,23 @@ async function spreadPage(a){
    put(t,x,y,w,42,18,true,red);put(l,x,y+45,w,89,16)
  };
  const v=rows.map(r=>r[0]);
- if(k==='start'){
+ if(k==='welcome'){
+   await photo(0,0,0,506,720);
+   put(v[0],544,28,690,48,17,false,brown);
+   put(v[1],544,198,673,140,23);
+   if(refs.length>1){
+     await photo(1,544,365,414,321);
+     put(v[2],980,368,257,308,16,false,brown);
+   }else put(v[2],544,368,670,182,18,false,brown);
+ }else if(k==='together'){
+   if(refs.length)await photo(0,27,120,323,544);
+   const x=refs.length?378:49,w=(1242-x)/2-17;
+   for(let i=0;i<3;i++){
+     put(['衣服和鞋','妆发','随身带'][i],x,117+182*i,w,43,18,true,brown);
+     put(v[i],x,162+182*i,w,128,16);
+   }
+   for(let i=0;i<5;i++)put(v[3+i],x+w+34,108+i*116,w,112,16,i===0||i===4);
+ }else if(k==='start'){
    await photo(0,0,0,503,720);
    put(v[0],544,27,690,48,17,false,brown);
    put(v[1],544,191,690,46,21,true);
@@ -129,7 +146,7 @@ async function spreadPage(a){
    await row(refs,15,dark?12:100,1250,dark?501:498);
    put(v[0],44,612,1186,87,19,false,dark?cream:brown);
  }else if(k==='look'){
-   if(refs.every(t=>t.ratio<0.92))await row(refs,621,20,633,680);
+   if(refs.length===1||refs.every(t=>t.ratio<0.92))await row(refs,621,20,633,680);
    else for(let i=0;i<2;i++)await photo(i,655,6+358*i,605,350);
    for(const [i,t] of ['衣服和鞋','妆发','随身带'].entries()){
      const y=166+i*170;

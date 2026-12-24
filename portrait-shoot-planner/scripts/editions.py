@@ -163,7 +163,7 @@ def public_line(value,limit):
           '请缩短客人版文案，去掉私人信息、内部评价、技术参数和链接')
     return value.strip()
 
-def client(d,base,check_files=True,boards=None):
+def client(d,base,check_files=True,boards=None,readback=False):
     """Construct from an allowlist, never by removing private slides from the field deck."""
     from plan import allowed, source_ok
     share=d.get('share')
@@ -186,7 +186,9 @@ def client(d,base,check_files=True,boards=None):
         ('见面后怎么拍',[['先试几张',line('warmup')],['天气有变化',line('backup')],['出发前',line('confirm')]])]
     photos=share.get('photos',[])
     check(isinstance(photos,list),'share.photos 应为按页精选的图片数组')
+    own=share.get('source','references' if readback else 'portfolio')=='portfolio'
     clean=[]
+    images=set()
     for x in photos:
         check(x.get('share_ok') is True and allowed(x,False) and ready(x.get('license')) and
               '未获' not in x['license'] and '内部' not in x['license'],'图片缺客人版分享许可')
@@ -206,17 +208,23 @@ def client(d,base,check_files=True,boards=None):
                 check(im.format in ('JPEG','PNG') and not im.getexif() and not any(k in im.info for k in ('exif','xmp','comment','XML:com.adobe.xmp','photoshop')) and not getattr(im,'text',{}),'请清除客人版图片元数据')
                 t.update(mime=im.get_format_mimetype(),ratio=im.width/im.height)
                 im.load()
+                if own and 'stories' in share:
+                    from plan import visual_key
+                    key=visual_key(im)
+                    check(key not in images,'客人版有重复或镜像作品，请重新选片')
+                    images.add(key)
         clean.append(t)
     if 'stories' in share:
         from compact import spreads
-        if boards is None:
+        if boards is None and not own:
             from plan import build
             boards=build(d,base,check_files,readback=True)['pages']
-        pages,gap=spreads(share,clean,when,meeting,final,line,public_line,boards)
+        pages,gap=spreads(share,clean,when,meeting,final,line,public_line,boards or [],readback)
         return dict(pages=pages,summary=dict(mode='guest',stage=stage(d),slides=len(pages),pictures=len(clean),
-            curated=True,stories=len(share['stories']),title_index=[a['title'] for a in pages],
+            curated=True,source='portfolio' if own else 'references',stories=len(share['stories']),title_index=[a['title'] for a in pages],
             warnings=['可分享人像不足，客人版已缩短'] if gap else []))
     # Compatibility for reading older decks only.
+    check(readback or not photos,'生成客人版请填写 share.stories，按往期作品编排')
     check(len(clean)<=6,'请按新版 share.stories 分组')
     pages=[dict(type='info',kind='guest',title=title,items=lines,photos=clean[i:i+1]) for i,(title,lines) in enumerate(items)]
     if len(clean)>=5:

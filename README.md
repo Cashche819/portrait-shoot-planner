@@ -1,12 +1,12 @@
 # Portrait Shoot Planner · 人像摄影策划
 
-**v0.7.2 · 公开试用，暂未授予开源许可**　[下载 v0.7.2 项目 ZIP](https://github.com/Cashche819/portrait-shoot-planner/archive/refs/tags/v0.7.2.zip) · [提交反馈](https://github.com/Cashche819/portrait-shoot-planner/issues/new?template=feedback.md) · [版本记录](CHANGELOG.md)
+**v0.7.3 · 公开试用，暂未授予开源许可**　[下载 v0.7.3 项目 ZIP](https://github.com/Cashche819/portrait-shoot-planner/archive/refs/tags/v0.7.3.zip) · [提交反馈](https://github.com/Cashche819/portrait-shoot-planner/issues/new?template=feedback.md) · [版本记录](CHANGELOG.md)
 
-## v0.7.2 双版拍摄策划与现场选曲
+## v0.7.3 客人版用自己的往期作品
 
-每次完整策划会生成两份离线可编辑的 PPTX，客人看预期画面，摄影师带着参考图去勘景。
+完整策划包含两份离线可编辑的 PPTX。客人可以先看看这次想拍的画面，摄影师带着另一份去勘景。
 
-- 客人版默认 7 页、16 张图。从摄影师版精选允许分享的人像，先看神情、动作、光线和环境，再对照照片选衣服，最后确认见面安排。
+- 客人版通常用 7 页、16 张图。先从摄影师指定且获准向新客人展示的作品中，挑出最贴近本次风格的照片。开场写想为她拍下的瞬间，场景页写她可以怎样自在地参与，末页集中放时间、地点、路线和天气备选。作品少就缩短提案，没有合适的作品时先出摄影师版，不自动用网图补位。
 - 摄影师版第 1 页看路线，第 2 页开始看参考。长椅、台阶、栏杆分别找远景、全景、中景、近景和特写。用不同姿势、角度和构图示范同一点怎么拍。按 150 张以上选片，至少保留 100 张独立人像。实景、空镜和裁切重复不算。常规三站将准备资料合并到最后四页，详细依据留在备注。
 - 线上勘景后先出提案和勘景草案。走过现场后，把照片、视频或笔记发给助手，它会按实测的光线、风向、退距和步行时间改图、改路线，核对完再出两份定稿。
 - 现场选曲默认参考汽水音乐上高源创建的公开歌单。安装包带有文字索引，不含音频、歌词或账号信息。助手按人物偏好、风向天气、地点、动作和风格选曲，只在摄影师版显示推荐。可指定其他播放器或关闭音乐。每 15 天到期后，在下次选曲时核对，无法访问时保留上次结果。详见[选曲说明](portrait-shoot-planner/references/music.md)。
@@ -49,7 +49,7 @@ npx -y skills@1.12.2 add Cashche819/portrait-shoot-planner --skill portrait-shoo
 1. 打开原来的拍摄项目。先把 `.codebuddy/skills/portrait-shoot-planner/` 里的 `assets/personal.json`、`assets/music/` 和自己另加的文件（如有）备份到技能目录外。重新安装可能清空旧目录。
 2. 用 npx 安装的用户，在**原项目根目录**重跑上面的安装命令，获取 GitHub 主分支最新版。其他客户端沿用上次的 `-a` 参数及安装范围。手动安装的用户下载本页顶部 ZIP，按下文替换内层技能文件夹。
 3. 恢复自己的配置和私人曲库。保留新版的 `assets/gaoyuan.md`，不要用旧版整个 assets 目录覆盖它。没有个人配置时跳过恢复。
-4. 检查 `.codebuddy/skills/portrait-shoot-planner/VERSION`，本版为 `0.7.2`。打开新对话试用。只需检查曲库时，在项目根目录执行 `python3 .codebuddy/skills/portrait-shoot-planner/scripts/music_library.py --status`，`bundled` 表示使用内置索引，`local` 表示使用本地核对结果。
+4. 检查 `.codebuddy/skills/portrait-shoot-planner/VERSION`，本版为 `0.7.3`。打开新对话试用。只需检查曲库时，在项目根目录执行 `python3 .codebuddy/skills/portrait-shoot-planner/scripts/music_library.py --status`，`bundled` 表示使用内置索引，`local` 表示使用本地核对结果。
 
 ### 试用口令
 
@@ -85,7 +85,7 @@ npx -y skills@1.12.2 add ./portrait-shoot-planner -a codebuddy --copy -y
 
 ## 第一次拍摄
 
-助手先核对拍摄对象、具体地点、当地日期和时段。可补充风格、服装、器材和 3–5 张本人满意的旧照，没有旧照也能开始。使用本人的授权资料，勿把真实照片或简报提交到本仓库。
+助手先核对拍摄对象、具体地点、当地日期和时段。可补充风格、服装、器材和 3–5 张本人满意的旧照，没有旧照也能开始。客人的旧照默认只用于了解偏好。制作客人版时，请另行指定可展示的往期作品或本地作品集目录。勿把真实照片或简报提交到本仓库。
 
 > 周日下午 15:30–17:30 拍一位经验较少的女生，地点是我接下来提供的公园。喜欢自然回眸，单套衣服，只拍室外。请先检查还缺什么资料。
 

@@ -87,24 +87,36 @@ def appendix(d,sites,rest,summary):
     summary['appendix_pages']=len(output)
     return output
 
-def spreads(share,clean,when,meeting,final,line,public_line,boards):
-    # The ordered shortlist is a subset of *accepted* portraits, not the raw search pool.
+def spreads(share,clean,when,meeting,final,line,public_line,boards,readback=False):
+    # Old manifests keep their original layout for verification.
+    source=share.get('source','references' if readback else 'portfolio')
+    check(source in ('portfolio','references'),'请确认客人版的图片来源')
+    own=source=='portfolio'
+    if not own and not readback:
+        check(filled(share.get('reference_request')),'客人版默认用本人往期作品，改用参考图需摄影师明确指定')
+    # Only external references must come from the photographer's approved boards.
     originals={t['file']:t for p in boards if p['type']=='board' for t in p['photos'][:-1]}
     frames=set()
     seen=set()
-    for t in clean:
+    for t,x in zip(clean,share['photos']):
+        check(t['file'] not in seen,'客人版重复使用同一张图')
+        seen.add(t['file'])
+        if own:
+            check(t.get('local') is True and t['rights']=='owned' and not x.get('url')
+                  and x.get('portfolio_ok') is True,'请用本人拍摄、获准向新客人展示的往期作品，不能自动补网图')
+            check(x.get('framing') in ('远景','全景','全身','中景','近景','特写'),'往期作品请标记实际景别')
+            frames.add(x['framing'])
+            continue
         src=originals.get(t['file'])
         check(src is not None,'客人图必须来自摄影师版已入选的人像，实景与落选图不能替代')
         check(all(src.get(k)==t.get(k) for k in ('rights','url','credit','license')) and
               bool(src.get('local'))==bool(t.get('local')) and (not t.get('local') or src.get('allow_embed') is True),
               '两版来源或分享许可不一致，请先核实原图授权')
-        check(t['file'] not in seen,'客人版重复使用同一张图')
-        seen.add(t['file'])
         frames.add(src['framing'])
     stories=share['stories']
-    check(isinstance(stories,list) and 1<=len(stories)<=5,'客人版用 3–5 组场景，缺图时如实注明')
+    check(isinstance(stories,list) and (0 if own and len(clean)<7 else 1)<=len(stories)<=5,'客人版用 3–5 组场景，缺图时如实注明')
     shortfall=len(clean)<12 or len(stories)<3
-    check(not shortfall or filled(share.get('shortfall')),'请补搜至 12 张、3 组以上，确实缺图时在 share.shortfall 记录原因')
+    check(own or not shortfall or filled(share.get('shortfall')),'请补搜至 12 张、3 组以上，确实缺图时在 share.shortfall 记录原因')
     if not shortfall:
         check(frames.intersection(('远景','全景','全身')) and frames.intersection(('近景','特写')),
               '客人版既要看清人与环境，也要看清表情或细节')
@@ -113,16 +125,38 @@ def spreads(share,clean,when,meeting,final,line,public_line,boards):
         pages.append(dict(type='show',kind=kind,title=title,items=[[x] for x in items],photos=photos))
     label='拍摄安排' if final else '拍摄提案'
     place=('集合　' if final else '拟集合　')+meeting
-    add('start',line('title',12),[label+'　·　风格参考',when,place,line('route'),line('direction')],clean[:2])
     cursor=2
+    if own:
+        check(clean,'请先提供能展示给新客人的往期作品')
+        check(all(type(s.get('count'))==int and s['count'] in (1,2,3) for s in stories),'每组用 1–3 张往期作品')
+        outside=len(clean)-sum(s['count'] for s in stories)
+        check(1<=outside<=5,'场景组图之外需留 1–5 张往期作品给封面、穿搭和结尾')
+        cursor=min(2,outside)
+    legacy=not own and readback
+    if not legacy:
+        credit='我的往期作品' if own else '风格参考'
+        add('welcome',line('title',12),[label+'　·　'+credit,line('direction'),line('warmup')],clean[:cursor])
+    else:
+        add('start',line('title',12),[label+'　·　风格参考',when,place,line('route'),line('direction')],clean[:2])
     for story in stories:
         count=story['count']
-        check(type(count)==int and count in (2,3),'每组场景配 2–3 张互补照片')
+        check(type(count)==int and (count in (2,3) or (own and count==1)),'请核对场景张数')
         title,tip=public_line(story['title'],18),public_line(story['tip'],49)
         check(final or not re.search('已踩点|已实勘|已勘景|定稿|最终方案',title+tip),'场景不能提前承诺已实勘')
         add('story',title,[tip],clean[cursor:cursor+count])
         cursor+=count
-    check(cursor+3==len(clean),'客人图顺序应为封面 2 张、各场景、穿搭 2 张、结尾 1 张')
+    if not own:
+        check(cursor+3==len(clean),'客人图顺序应为封面 2 张、各场景、穿搭 2 张、结尾 1 张')
+    if not legacy:
+        outfit=[line(k) for k in ('outfit','styling','bring')]
+        schedule=[when,place,line('route'),line('backup'),line('confirm')]
+        tail=clean[cursor:]
+        if len(tail)<2:
+            add('together','见面前的小准备',outfit+schedule,tail)
+        else:
+            add('look',line('look_title',12) if share.get('look_title') else '挑一身你穿着自在的衣服',outfit,tail[:-1])
+            add('meet',line('meet_title',12) if share.get('meet_title') else '我们到时见',schedule,tail[-1:])
+        return pages,shortfall
     add('look','当天怎么穿',[line(k) for k in ('outfit','styling','bring')],clean[-3:-1])
     add('meet','见面后怎么拍',[when,place,line('backup'),line('warmup'),line('confirm')],clean[-1:])
     return pages,shortfall
