@@ -4,7 +4,9 @@ from pathlib import Path
 from collections import Counter
 from urllib.parse import urlsplit
 from intake import start
-from elements import diversity,index_lines
+from elements import diversity,index_lines,SCALES
+import editions
+from boards import preparation,boards,audit_book
 
 WEIGHTS=[25,20,20,15,10,10]
 NEEDED={'model','style','styling','weather','camera','pack','shots','backup','wrap'}
@@ -31,11 +33,21 @@ def allowed(t,private):
         and t.get('origin') and t.get('credit') and source_ok(t.get('url'))
         and '未获分发授权' in t.get('license',''))
 
+def visual_key(im):
+    """Screen for reposts and mirrors. Crops and near-duplicate poses still need visual review."""
+    from PIL import ImageOps
+    sample=im.convert('L').resize((17,16))
+    def fingerprint(a):
+        pix=list(a.getdata())
+        return bytes(b>a for i,(a,b) in enumerate(zip(pix,pix[1:])) if i%17!=16)
+    return min(fingerprint(sample),fingerprint(ImageOps.mirror(sample)))
+
 def coverage(rows,profile):
     frames=[t for r in rows for t in r['refs']]
     views={r.get('view') for r in rows}
     need(all(v in {'正面','侧面','斜前','背面','低机位','高机位','斜后'} for v in views),'请逐组标明实际视角')
-    need(all(t.get('framing') in {'全身','中景','近景'} and valid(t.get('move')) for t in frames),'请逐帧核对景别和动作，环境空镜与局部细节不计')
+    need(all(t.get('framing') in SCALES and valid(t.get('move')) for t in frames),'请逐帧核对景别和动作，环境空镜与局部细节不计')
+    need(all(t.get('human_detail') is True for t in frames if t['framing']=='特写'),'特写须能看清人物动作细节，空镜和静物不计')
     need(all(t.get('feet_visible') is True for t in frames if t['framing']=='全身'),'全身示范须能看清落脚点')
     need(len({t['move'].strip() for t in frames})==len(frames),'同站重复动作不能充数')
     need(all(valid(r.get('element')) and valid(r.get('position')) for r in rows),'缺少场地元素和拍摄站位')
@@ -69,12 +81,39 @@ def legacy(d):
     finish=[b(d['briefs'][2])]
     if d.get('old'):pages+=finish;finish=[]
     return pages,finish
-def build(d,base,check_files=True,readback=False):
+def music_pages(sites,player):
+    """Use only the tracks chosen in this shoot. Never resolve or embed audio."""
+    if player is False or player is None:
+        return [], {}
+    need(valid(player),'请填播放器名称，取消选曲用 false')
+    items=[]
+    lines={}
+    for i,site in enumerate(sites):
+        music=site.get('music')
+        where=site['name']
+        need(isinstance(music,dict) and valid(music.get('cue')),where+' 缺现场选曲或安静拍摄的引导')
+        if valid(music.get('quiet')):
+            label='不放音乐'
+            detail=music['quiet']
+        else:
+            for key in ('mood','weather','style','title','artist','reason','backup'):
+                need(valid(music.get(key)),where+' 选曲缺 '+key)
+            label='《'+music['title']+'》 '+music['artist']
+            detail='，'.join(music[k] for k in ('weather','style','mood'))+'。'+music['reason']+' '+music['backup']
+        items.append([site['time']+'  '+where+'    '+label,detail])
+        lines[i]=label+'    '+music['cue']
+    return [dict(kind='music',title=player+'选曲建议',items=items)],lines
+
+def build(d,base,check_files=True,readback=False,audit_only=False):
     modern='before' in d or d.get('mode')=='proposal'
     proposal=d.get('mode')=='proposal'
     private=d.get('audience')=='private_study' and d.get('redistribute') is False
     directing=d.get('review_mode')=='directing'
     guided=directing and not proposal and not (readback and all('targets' not in s for s in d['sections']))
+    paired=guided and 'stage' in d
+    if paired:
+        editions.check_stage(d)
+        need(d.get('preparation') is not None,'双版缺 preparation')
     if private:need('内部' in d['front'][1],'私人参考须在封面明确标注内部用途')
     warn=[]; audit=[]; seen=set(); domains=Counter(); nphotos=0
     profile={**config(),**d.get('profile',{})} if modern else {}
@@ -99,11 +138,11 @@ def build(d,base,check_files=True,readback=False):
         need(valid(d.get('direction')) and valid(d.get('recommend')),'写明方向依据及首选')
         after=[dict(kind='choice',title='拍摄风格怎么选',items=[['首选和理由',d['recommend']],['可调整的部分',d['direction']]],photos=[])]
     elif modern:
-        state=start(d['brief'],profile)
+        state=start(d['brief'],dict(profile,music_library=None) if readback else profile)
         need(state['status']=='READY','先完成问询和风格选择')
         before,after=d['before'],d['after']
         types={x['kind'] for x in before+after}
-        need({'model','style','styling','weather','camera','pack'}<={x['kind'] for x in before},'准备模块放在动线之后、机位之前')
+        need({'model','style','styling','weather','camera','pack'}<={x['kind'] for x in before},'请在 before 数据里补齐准备模块')
         need({'shots','backup','wrap'}<={x['kind'] for x in after},'缺少收尾模块')
         need(any(x.get('photos') and x['kind']=='styling' for x in before),'缺少服化道视觉依据')
         need(any(x.get('links') and x['kind']=='weather' for x in before) or d.get('weather_pending'),'缺天气来源或待查说明')
@@ -142,7 +181,20 @@ def build(d,base,check_files=True,readback=False):
     toc=[]
     for i in range(0,len(sites),per_toc):
         toc.append(dict(type='route',title=d['route'][0]+('（续）' if i else ''),entries=[],guide=[],photos=d['extra'][1:2]))
-    pages.extend(toc);pages.extend(expand(before))
+    music,lines=[],{}
+    if modern and not proposal:
+        player=d['brief'].get('music_player')
+        if not readback and 'music_player' not in d['brief'] and profile.get('music_player'):
+            raise ValueError('请把本次播放器写入 brief.music_player 并逐站选曲，关闭请填 false')
+        music,lines=music_pages(sites,player)
+        if player and profile.get('music_library') and not readback:
+            from music_library import verify_music
+            if verify_music(profile,d['brief'],sites)=='CACHED':
+                warn.append('本次未能在线核对歌单，沿用已保存版本')
+    pages.extend(toc);pages.extend(expand(before+music))
+    compact=guided and d.get('preparation') is not None
+    accepted=[]
+    if compact:pages.append(preparation(d['preparation']))
     last=-1
     for i,(s,l) in enumerate(zip(sites,d.get('loc',[]))):
         need(s['keys']==[l['id']],'机位次序不一致')
@@ -163,25 +215,60 @@ def build(d,base,check_files=True,readback=False):
             count=sum(len(r['refs']) for r in rows)
             audit.append(dict(site=s['name'],groups=len(rows),photos=count,rejected=rejected,accepted=[[r['name'],r['points']] for r in rows]))
             if directing:
+                if paired:
+                    for row in rows:
+                        for t in row['refs']:
+                            if t.get('framing')=='全景':t['framing']='全身'
                 audit[-1].update(coverage(rows,profile))
                 audit[-1]['sources']=len({t.get('url') or t['file'] for r in rows for t in r['refs']})
                 if guided:
                     audit[-1].update(diversity(s,rows,site,profile))
                     gaps=audit[-1]['gaps']
+                    if paired:
+                        station=audit[-1]
+                        station['points']=editions.expansion(s,rows)
+                        for point in station['points']:
+                            if point['missing']:
+                                gaps.append(point['element']+' 缺'+'、'.join(k.replace('全身','全景') for k in point['missing']))
+                            if len(point['view'])<2 or len(point['composition'])<2 or len(point['posture'])<2:
+                                gaps.append(point['element']+' 需要至少两种身体姿态、方向和构图')
+                        if len(set(station['postures'])-{'细节'})<5:gaps.append('身体姿态不足五类')
+                        if len(station['compositions'])<6:gaps.append('主构图不足六类')
+                        if station['combinations']<10:gaps.append('机位与动作组合不足十种')
                     for label,qty,key in [('动作组',len(rows),'groups'),('参考图',count,'photos'),('全身',audit[-1]['full'],'full')]:
                         if qty<profile[key]:gaps.append(f"{label} {qty}/{profile[key]}")
                     audit[-1]['short']=bool(gaps)
             if len(rows)<profile['groups'] or count<profile['photos'] or audit[-1].get('short'):
-                if directing:need(d.get('draft') is True and '草案' in d['front'][0],s['name']+' 请补搜后再出正式版。'+'。'.join(audit[-1].get('gaps',[])))
-                need(valid(s.get('gap')) and isinstance(s.get('retry'),list) and any(map(valid,s['retry'])),'补搜 '+s['name']+'，仍不足请填写 retry 检索记录和 gap 缺口')
-                warn.append(s['name']+' '+s['gap'])
+                if audit_only and paired:
+                    warn.append(s['name']+' '+ '。'.join(audit[-1]['gaps']))
+                else:
+                    if directing:need(d.get('draft') is True and '草案' in d['front'][0],s['name']+' 请补搜后再出正式版。'+'。'.join(audit[-1].get('gaps',[])))
+                    need(valid(s.get('gap')) and isinstance(s.get('retry'),list) and any(map(valid,s['retry'])),'补搜 '+s['name']+'，仍不足请填写 retry 检索记录和 gap 缺口')
+                    warn.append(s['name']+' '+s['gap'])
         need(rows,'没有可用动作组，请换机位或继续补搜')
         toc[i//per_toc]['entries'].append([s['time'],s['name'],len(pages)+1])
         pages.append(dict(type='site',title=s['name'],index=i,photos=site))
+        if i in lines:
+            pages[-1]['music_line']=lines[i]
+            origin=s['music'].get('source')
+            if valid(origin) and not valid(s['music'].get('quiet')):
+                need(not re.search(r'://|/Users/|(?:token|signature|sessionid|cookie)=',origin,re.I),'选曲来源只填公开名称')
+                pages[-1]['notes']=['选曲出处 · '+origin]
+                for k in ('place','scene','model'):
+                    if valid(s['music'].get(k)):pages[-1]['notes'].append(s['music'][k])
         if guided:
-            toc[i//per_toc]['guide'].append(index_lines(rows,len(pages)+1))
+            accepted.append((s['name'],rows))
             lookup={t['name']:t for t in s['targets']}
-            if audit[-1]['short']:pages[-1]['gap']=s['gap']
+            if audit[-1]['short']:pages[-1]['gap']=s.get('gap')
+            if compact:
+                packed,guide=boards(s,rows,site,len(pages)+1,ordered=paired)
+                if paired:
+                    for pg in packed:pg['station_index']=i
+                toc[i//per_toc]['guide'].append(guide)
+                pages.extend(packed)
+                nphotos+=count
+                continue
+            toc[i//per_toc]['guide'].append(index_lines(rows,len(pages)+1))
         for r in rows:
             if not modern:
                 for t in r['refs']:
@@ -195,7 +282,14 @@ def build(d,base,check_files=True,readback=False):
                                  badge=heading+' · '+item['name'])
                 pages[-1]['notes'].extend([r['position'],r['view'],r['height'],r['composition'],item['feature'],item.get('fallback')])
             nphotos+=len(r['refs'])
+    book=audit_book(accepted,d) if guided else None
+    if book and book['gaps']:
+        warn.extend(book['gaps'])
+        if d.get('draft') is True and '草案' in d['front'][0] and compact:
+            pages.extend(expand([dict(kind='limit',title='还要补拍或补找的参考',items=[['当前缺口',v] for v in book['gaps']])]))
     pages.extend(expand(after))
+    fingerprints={}
+    excluded=set()
     for pg in pages:
         need(valid(pg['title']),'缺页标题')
         if pg['type'] in ('front','route'):need(pg['photos'],'封面和目录各需一张图')
@@ -208,7 +302,7 @@ def build(d,base,check_files=True,readback=False):
                 need(str(t.get('license','')).strip().lower() not in ('unknown','tbd','待定','未核实','未知','待确认'),'授权未确认')
                 need(allowed(t,private) and valid(t.get('license')),'缺使用依据 '+t['file'])
                 if t.get('local'):need(t.get('allow_embed') is True,'本地照片未确认嵌入范围')
-                if pg['type']=='pose':
+                if pg['type'] in ('pose','board'):
                     domains[urlsplit(t.get('url','')).hostname or 'local']+=1
                     need(valid(t.get('origin')),'缺来源类型')
             if check_files:
@@ -220,15 +314,29 @@ def build(d,base,check_files=True,readback=False):
                     t.update(mime=im.get_format_mimetype(),ratio=im.width/im.height)
                     if modern:
                         need(not im.getexif().get(34853),'移除 GPS 信息')
-                        if pg['type']=='pose' or (proposal and pg['type']=='comparison'):
+                        if compact and (pg['type']=='site' or pg.get('kind') in ('model','styling')):
+                            excluded.add(visual_key(im))
+                        if pg['type'] in ('pose','board') or (proposal and pg['type']=='comparison'):
                             h=hashlib.sha256(im.convert('RGB').tobytes()).digest()
                             need(h not in seen,'重复摆姿 '+f.name);seen.add(h)
+                            if compact:
+                                signature=visual_key(im)
+                                need(signature not in fingerprints,'疑似重复或翻转，请复核 '+f.name+' '+fingerprints.get(signature,''))
+                                fingerprints[signature]=f.name
                             need(max(im.size)>=650,'像素不足 '+f.name)
                     im.load()
+    for key in excluded.intersection(fingerprints):
+        raise ValueError('实景、旧照和造型图不能充当摆姿参考 '+fingerprints[key])
     # Already validated on its site page. Never count this repeated image as a pose.
     for pg in pages:
         if 'ground' in pg:
             pg['photos'].append(dict(pg.pop('ground')))
     if private:warn.append('内部阅片含公开作品引用，未获分发授权，不进入测试包或对外稿')
     if modern and not proposal and max(domains.values(),default=0)>.7*nphotos:warn.append('单一域名超过七成，请复核作品、作者和系列多样性')
-    return dict(pages=pages,summary=dict(mode='proposal' if proposal else 'field',channels=d.get('channels',{}),slides=len(pages),poses=nphotos,domains=dict(domains),stations=audit,warnings=warn))
+    summary=dict(book=book,mode='proposal' if proposal else 'field',channels=d.get('channels',{}),slides=len(pages),poses=nphotos,domains=dict(domains),stations=audit,warnings=warn)
+    if paired:
+        if any(s['short'] for s in audit):
+            book['ready']=False
+            book['gaps'].extend(s['site']+' '+g for s in audit for g in s['gaps'])
+        pages=editions.photographer(d,pages,summary)
+    return dict(pages=pages,summary=summary)

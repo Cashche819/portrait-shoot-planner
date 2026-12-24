@@ -16,6 +16,12 @@ class Test(unittest.TestCase):
  def tearDownClass(cls):
   cls.b.close()
   cls.p.stop()
+ def setUp(self):
+  # Offline fixtures intercept every request. Only the parser is under test.
+  from unittest import mock
+  guard=mock.patch.object(m,"require_wechat")
+  guard.start()
+  self.addCleanup(guard.stop)
  def fixture(self,site,html,detail=''):
   ctx=self.b.new_context()
   item=dict(search_url=m.search_url(site,'海滨公园 & 栏杆'),site=site,query='【测试】 <script> [岸]',results=[])

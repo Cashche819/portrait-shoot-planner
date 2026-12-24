@@ -57,6 +57,12 @@ def start(data, profile=None):
     pending=re.search(r'不知道|没(有)?(想好|确定|定|主意)|待(定|推荐|选)|未(定|选|确定)|不确定|拿不准|请推荐|你(来)?推荐|帮我选|不清楚|随便|都可以|还在考虑',style)
     state["status"]="READY" if style.strip().casefold() not in UNSET and not pending else "PROPOSE"
     state["kit"]=data.get("kit") or (profile or {}).get("kit") or "待确认"
+    player=data.get("music_player",(profile or {}).get("music_player"))
+    if player:
+        state["music_player"]=player
+        if state["status"]=="READY" and (profile or {}).get("music_library"):
+            from music_library import status
+            state["music_sync"]=status(profile)
     return state
 
 def main():

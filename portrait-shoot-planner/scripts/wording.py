@@ -31,6 +31,8 @@ def review(pages, data):
             station = {}
             i = page['index']
             read('现场重点', data['sections'][i]['heading'])
+            if page.get('music_line'):
+                read('音乐引导', data['sections'][i]['music']['cue'])
             for key in ('camera', 'fallback'):
                 read(key, data['loc'][i][key])
         elif kind == 'front':
@@ -38,14 +40,20 @@ def review(pages, data):
                 read('封面', line)
         elif kind == 'route':
             read('转场', data['route'][1])
+        elif kind in ('digest','show'):
+            for row in page['items']:
+                for value in row:read('正文',value)
         elif kind == 'info':
             for i, (label, line) in enumerate(page['items'], 1):
                 read(f'小标题{i}', label)
                 read(f'正文{i}', line)
-        elif kind in ('comparison', 'pose'):
+        elif kind=='prep':
+            for label,lines in page['groups']:
+                for line in lines:read(label,line)
+        elif kind in ('comparison', 'pose','board'):
             read('摄影提示', page['tip'])
             read('现场调整', page.get('how'))
-            if kind == 'pose':
+            if kind in ('pose','board'):
                 key = re.sub(r'[\s，。！？、·]+', '', title)
                 first = station.setdefault(key, number)
                 if first != number:
@@ -53,12 +61,12 @@ def review(pages, data):
                 if METAPHOR.search(title):
                     flag('标题', '看标题能否找到具体动作或拍法')
             # The last image in the directing layout is the site, not a pose.
-            photos = page['photos'][:-1] if page.get('badge') else page['photos']
+            photos = page['photos'][:-1] if page.get('badge') or kind=='board' else page['photos']
             for i, photo in enumerate(photos, 1):
                 cue = photo['caption'].strip()
-                field = f'图{i}口令' if kind == 'pose' else f'图{i}说明'
+                field = f'图{i}口令' if kind in ('pose','board') else f'图{i}说明'
                 read(field, cue)
-                if kind == 'pose':
+                if kind in ('pose','board'):
                     if CAMERA.search(cue):
                         flag(field, '检查是否把摄影师的操作说给了模特')
                     if EMPTY_CUE.fullmatch(cue):

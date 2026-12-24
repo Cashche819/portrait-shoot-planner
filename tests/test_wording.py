@@ -11,6 +11,8 @@ from test_workflow import fixture, compile_plan
 from test_directing import example
 from wording import review
 from workflow import run
+from functools import partial
+from plan import build
 
 
 class Wording(unittest.TestCase):
@@ -49,7 +51,7 @@ class Wording(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder, redirect_stdout(result):
             path=Path(folder)/'proposal.json'
             path.write_text(json.dumps(data))
-            with patch('workflow.build', side_effect=lambda d,base:compile_plan(d)):
+            with patch('workflow.build', side_effect=partial(build,check_files=False)):
                 run(path,None)
         audit=json.loads(result.getvalue())
         self.assertEqual(len(audit['title_index']),audit['slides'])

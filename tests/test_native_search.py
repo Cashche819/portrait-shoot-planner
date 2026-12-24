@@ -18,6 +18,11 @@ class Native(unittest.TestCase):
         cls.chrome.close()
         cls.engine.stop()
     def setUp(self):
+        # Offline fixtures intercept every request. Only the parser is under test.
+        from unittest import mock
+        guard=mock.patch.object(m,"require_wechat")
+        guard.start()
+        self.addCleanup(guard.stop)
         self.context=self.chrome.new_context()
         self.context.new_page()
         self.addCleanup(self.context.close)

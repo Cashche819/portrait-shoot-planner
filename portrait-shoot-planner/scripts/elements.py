@@ -42,6 +42,19 @@ def targets(section, photos, reviewed):
     check(any(t['status']=='已核实' for t in items),section['name']+' 至少需要一个可独立拍摄的已核实元素')
     return result
 
+SCALES = ('远景','全身','中景','近景','特写')
+SHOT_TERMS = {
+    '远景':'环境人像 远景 小人物 空间留白',
+    '全身':'全景 全身 脚位 重心',
+    '中景':'中景 半身 手肘 肩线',
+    '近景':'近景 肩部 眼神 侧光',
+    '特写':'人像特写 眼神 指尖 动作细节'
+}
+
+def shot_queries(t):
+    term=t.get('term') or t['name']
+    return {k:f"{term} {t['motion']} {words}" for k,words in SHOT_TERMS.items()}
+
 def queries(data):
     """No IO or network. Do not forward the brief, private locations or other fields."""
     for s in data['sections']:
@@ -51,7 +64,10 @@ def queries(data):
                 continue
             term=t.get('term') or name
             local=' '.join(x for x in [s.get('publicPlace'),term,'人像'] if x)
-            yield dict(element=name,status=t['status'],same_place=local if s.get('publicPlace') else None,
+            yield dict(scales=shot_queries(t),editorial=f"{term} {t['motion']} {t['shot']} 时尚杂志 人像 光线",
+                       xhs_site=(local+' 实拍 机位') if s.get('publicPlace') else None,
+                       local_client=(local+' 摄影师 客片') if s.get('publicPlace') else None,
+                       element=name,status=t['status'],same_place=local if s.get('publicPlace') else None,
                        pose=f"{term} {t['motion']} 写真",camera=f"{term} {t['shot']} 人像",
                        combined=f"{term} {t['motion']} {t['shot']}".strip())
 

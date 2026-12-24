@@ -1,18 +1,26 @@
 # Portrait Shoot Planner · 人像摄影策划
 
-**v0.5.1 · 公开试用，暂未授予开源许可**　[下载 v0.5.1 项目 ZIP](https://github.com/Cashche819/portrait-shoot-planner/archive/refs/tags/v0.5.1.zip) · [提交反馈](https://github.com/Cashche819/portrait-shoot-planner/issues/new?template=feedback.md) · [版本记录](CHANGELOG.md)
+**v0.7.1 · 公开试用，暂未授予开源许可**　[下载 v0.7.1 项目 ZIP](https://github.com/Cashche819/portrait-shoot-planner/archive/refs/tags/v0.7.1.zip) · [提交反馈](https://github.com/Cashche819/portrait-shoot-planner/issues/new?template=feedback.md) · [版本记录](CHANGELOG.md)
 
-这套 Skill 帮摄影师做外拍策划。它先查场地，再按长椅、台阶、栏杆等现场元素找摆姿参考。实景照片、动作示范和机位提示放在同一页，整份 PPTX 可以离线查看和编辑。
+## v0.7.1 双版拍摄策划
 
-## v0.5.1 的现场用语
+每次完整策划会生成两份离线可编辑的 PPTX，客人看预期画面，摄影师带着参考图去勘景。
+
+- 客人版默认 7 页、16 张图。从摄影师版精选允许分享的人像，先看神情、动作、光线和环境，再对照照片选衣服，最后确认见面安排。
+- 摄影师版第 1 页看路线，第 2 页开始看参考。长椅、台阶、栏杆分别找远景、全景、中景、近景和特写。用不同姿势、角度和构图示范同一点怎么拍。按 150 张以上选片，至少保留 100 张独立人像。实景、空镜和裁切重复不算。常规三站将准备资料合并到最后四页，详细依据留在备注。
+- 线上勘景后先出提案和勘景草案。走过现场后，把照片、视频或笔记发给助手，它会按实测的光线、风向、退距和步行时间改图、改路线，核对完再出两份定稿。
+
+[双版使用说明](portrait-shoot-planner/references/editions.md) · [按点位找图](portrait-shoot-planner/references/elements.md) · [准备与选片](portrait-shoot-planner/references/field-book.md)
+
+## 现场用语
 
 以拍台阶坐姿为例，摄影师翻到这一页，就能把图下的话直接念给模特听。
 
 | 页面位置 | 示例 |
 | --- | --- |
 | 标题 | 台阶侧坐 |
-| 第一张图下 | 侧着坐，把一只脚放到下一级。 |
-| 第二张图下 | 手撑在身旁，回头看我。 |
+| 第一张图下 | 侧坐，一脚放下一级 |
+| 第二张图下 | 手撑身旁，回头看我 |
 | 摄影师提示 | 站在台阶斜下方，镜头与模特的眼睛齐平。竖拍全身，脚下留一级台阶。 |
 
 导出前，助手会按页序通读标题，对照参考图检查口令。内置检查会提示同一场景下的重名标题、模糊的动作描述，以及写进模特口令的相机操作。助手结合画面判断哪些地方需要改，保留原话、拍摄参数和安全提醒。
@@ -35,11 +43,11 @@ npx -y skills@1.12.2 add Cashche819/portrait-shoot-planner --skill portrait-shoo
 2. 在 WorkBuddy 中打开同一个项目，新建对话，发送下方试用口令。
 3. 若没有识别，先核对打开的目录和技能启用状态。这个 CLI 版本使用 `-a codebuddy`，不识别 `-a workbuddy`。参见 [WorkBuddy 项目配置](https://wb.tencentbuddy.com/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Project)。
 
-**从旧版升级**　先把技能目录里的 `assets/personal.json`（如有）备份到目录外，再运行上面的安装命令。安装后检查 `.codebuddy/skills/portrait-shoot-planner/VERSION`，本版应显示 `0.5.1`。恢复个人配置后，新建对话试用。需要固定使用此版本时，请按下文用 ZIP 安装。
+**从旧版升级**　先把技能目录里的 `assets/personal.json` 和 `assets/music/`（如有）备份到目录外，再运行上面的安装命令。安装后检查 `.codebuddy/skills/portrait-shoot-planner/VERSION`，版本号应与所选安装包一致。恢复个人配置后，新建对话试用。需要固定使用此版本时，请按下文用 ZIP 安装。
 
 ### 试用口令
 
-> 请使用 portrait-shoot-planner 为我策划一场人像外拍。先询问缺少的必要信息，再分析人物和服化道。勘景后按现场元素找不同姿势、机位和构图的参考图。先说明当前环境能否检索图片和生成 PPTX。
+> 请使用 portrait-shoot-planner 为我策划一场人像外拍。先询问缺少的必要信息，再分析人物和服化道。按每个点从远景到特写找不同姿势、机位和构图的参考图，先出客人提案和摄影师勘景草案。先说明当前环境能否检索图片和生成 PPTX。
 
 ### ZIP 安装
 
@@ -87,7 +95,7 @@ npx -y skills@1.12.2 add ./portrait-shoot-planner -a codebuddy --copy -y
 ## 依赖和功能边界
 
 - **基础检查**　Python 3.9+。需要图像校验时安装 Pillow，站内检索还需 Google Chrome 和 Playwright。以下命令在解压或克隆后的仓库根目录执行，建议使用独立虚拟环境。Windows 可按环境将 `python3` 换成 `py`。
-- **站内检索**　[小红书与微信公众号](portrait-shoot-planner/references/social-search.md) 需要网络及本人可用的登录状态。仅在平台官方窗口登录。站点受限时应说明缺口。气象预报另需联网，已生成的 PPTX 不会自动更新。
+- **站内检索**　[小红书与微信公众号](portrait-shoot-planner/references/social-search.md) 中，自动检索仅限微信公众号文章。小红书只用站外索引及手动提供的资料，禁止模拟真人操作。站点受限时应说明缺口。气象预报另需联网，已生成的 PPTX 不会自动更新。
 - **导出 PPTX**　默认模板依赖 Codex 演示环境中的 `@oai/artifact-tool` 和 `container_tools`，本仓库不附带该运行时。其他 Agent 可使用自身可用的 PPTX 工具，具体效果需实测。参见 [制作与验收](portrait-shoot-planner/references/powerpoint.md)。
 
 ```sh

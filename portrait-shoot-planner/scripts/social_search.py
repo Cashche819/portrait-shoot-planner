@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read visible Xiaohongshu and WeRead article search results in dedicated Chrome profiles."""
+"""只检索微信读书的公众号文章。小红书仅保留离线资料解析。"""
 import argparse
 import json
 import os
@@ -34,7 +34,14 @@ def search_url(site, query):
         return "https://www.xiaohongshu.com/search_result?keyword=" + q + "&source=web_explore_feed"
     return "https://search.weixin.qq.com/cgi-bin/newsearchweb/userclientjump?path=page/search/weread&query=" + q + "&platform=pc"
 
+MANUAL_ONLY = "小红书已停用自动登录和浏览。请使用公开索引或摄影师手动保存的材料。"
+
+def require_wechat(*sites):
+    if any(site != "wechat" for site in sites):
+        raise ValueError(MANUAL_ONLY)
+
 def launch(p, site, headless):
+    require_wechat(site)
     profile = PROFILES / site
     profile.mkdir(mode=0o700, parents=True, exist_ok=True)
     PROFILES.chmod(0o700)
@@ -59,6 +66,7 @@ def auth(page, site):
     return "UNKNOWN"
 
 def login(p, sites, seconds, callback=None):
+    require_wechat(*sites)
     active = {}
     saw_login=set()
     for site in sites:
@@ -261,6 +269,7 @@ def clicked_article(page,card,check):
             page.locator(CARDS["wechat"]).first.wait_for(timeout=6500)
 
 def inspect(ctx,site,raw):
+    require_wechat(site)
     page=ctx.new_page()
     try:
         return detail_page(page,site,source_url(site,raw),visit(page,raw))
@@ -284,6 +293,7 @@ def metrics(records):
 STOP = {"NETWORK_RESTRICTED","LOGIN_REQUIRED","VERIFICATION_REQUIRED","RATE_LIMITED","HTTP_ERROR","LOADING_TIMEOUT","PAGE_UNRECOGNIZED","NETWORK_ERROR","BROWSER_ERROR"}
 
 def search(ctx, site, item, limit, details, cache=None):
+    require_wechat(site)
     if cache is None:cache={}
     page=ctx.new_page()
     try:
@@ -362,6 +372,7 @@ def search(ctx, site, item, limit, details, cache=None):
         page.close()
 
 def run(p, args, sites, active=None):
+    require_wechat(*sites)
     records=[]
     for site in sites:
         ctx=active
@@ -430,7 +441,7 @@ def save(folder,records):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action",choices=["login","search"])
-    parser.add_argument("--site",choices=["both","xhs","wechat"],default="both")
+    parser.add_argument("--site",choices=["both","xhs","wechat"],default="wechat")
     parser.add_argument("-q","--query",action="append",help="仅限公开场地与画面关键词，可重复传入")
     parser.add_argument("--out",type=Path)
     parser.add_argument("--limit",type=int,default=6)
@@ -438,6 +449,7 @@ def main():
     parser.add_argument("--headless",action="store_true")
     parser.add_argument("--seconds",type=int,default=240)
     args=parser.parse_args()
+    if args.site!="wechat":parser.error(MANUAL_ONLY)
     if args.inspect is None:args.inspect=min(args.limit,2)
     if args.action=="login" and args.headless:parser.error("扫码登录需要可见窗口")
     if args.query and any(len(q)>100 or re.search(r"https?://|/Users/|\d{11}|[\w.]+@[\w.]|体重|身高|身份证|手机号|cookie=|token=",q,re.I) for q in args.query):
