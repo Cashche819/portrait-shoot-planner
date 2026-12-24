@@ -159,3 +159,50 @@ class Library(unittest.TestCase):
         plan=compile_plan(d)
         self.assertTrue(any('沿用' in w for w in plan['summary']['warnings']))
         self.assertFalse(any('沿用' in page['title'] for page in plan['pages']))
+
+class BundledLibrary(unittest.TestCase):
+    def test_clean_install(self):
+        from plan import config
+        from music_library import music_profile,status
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        import music_library as m
+        tmp=TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        assets=Path(tmp.name)/'assets'
+        assets.mkdir()
+        (assets/'gaoyuan.md').write_bytes((m.ASSETS/'gaoyuan.md').read_bytes())
+        isolated=patch.object(m,'ASSETS',assets)
+        isolated.start()
+        self.addCleanup(isolated.stop)
+        profile=config()
+        b=fixture()['brief']
+        self.assertEqual(start(b,profile)['music_sync']['source'],'bundled')
+        self.assertNotIn('music_sync',start(dict(b,music_player=False),profile))
+        self.assertNotIn('music_sync',start(dict(b,music_player='其他播放器'),profile))
+        self.assertNotIn('music_sync',start(b,dict(profile,music_library=None)))
+        self.assertEqual(music_profile(dict(music_owner='其他'), '汽水音乐'),dict(music_owner='其他'))
+        self.assertEqual(status(music_profile(profile,'汽水音乐'))['id'],start(b,profile)['music_sync']['id'])
+
+    def test_local_overlay_and_fallback(self):
+        import music_library as m
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from datetime import datetime,timedelta
+        with TemporaryDirectory() as td, patch.object(m,'ASSETS',Path(td)):
+            root=Path(td)/'music'
+            profile=dict(music_owner='高源',music_library=str(root))
+            bundled=Path(td)/'gaoyuan.md'
+            original=Path(m.__file__).resolve().parents[1]/'assets'/'gaoyuan.md'
+            bundled.write_bytes(original.read_bytes())
+            self.assertEqual(m.status(profile)['source'],'bundled')
+            fallback=m.sync(root,'高源',reason='测试离线')
+            self.assertEqual(m.status(profile)['id'],fallback['id'])
+            self.assertEqual(m.status(profile)['source'],'local')
+            self.assertEqual(bundled.read_bytes(),original.read_bytes())
+            local=m.load(root/'library.md')
+            self.assertEqual(local['playlists'],m.load(original)['playlists'])
+            local['verified_at']=(datetime.fromisoformat(local['verified_at'])-timedelta(days=1)).isoformat()
+            m.save(root/'library.md',local)
+            self.assertEqual(m.status(profile)['source'],'bundled')
+            self.assertTrue((root/'library.md').is_file())

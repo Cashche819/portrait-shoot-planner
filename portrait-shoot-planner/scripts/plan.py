@@ -187,6 +187,8 @@ def build(d,base,check_files=True,readback=False,audit_only=False):
         if not readback and 'music_player' not in d['brief'] and profile.get('music_player'):
             raise ValueError('请把本次播放器写入 brief.music_player 并逐站选曲，关闭请填 false')
         music,lines=music_pages(sites,player)
+        from music_library import music_profile
+        profile=music_profile(profile,player)
         if player and profile.get('music_library') and not readback:
             from music_library import verify_music
             if verify_music(profile,d['brief'],sites)=='CACHED':

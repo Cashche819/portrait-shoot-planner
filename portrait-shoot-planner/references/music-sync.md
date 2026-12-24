@@ -1,8 +1,8 @@
 # 汽水音乐曲库的更新周期
 
-只在需要为完整拍摄方案选曲时读取本地状态。单项咨询、单纯勘景、风格提案、回读旧稿或明确关闭音乐时不访问播放器。曲库是 Skill 内部资料，默认位置为 `assets/music/library.md`。不在项目根目录另建资料库，不在聊天中贴出歌单、统计或链接，不另交付音乐清单。只把选定的歌曲、备选和现场引导写进摄影师版 PPT。歌单来源和匹配依据保留在该 PPT 对应页的备注。
+只在需要为完整拍摄方案选曲时读取本地状态。单项咨询、单纯勘景、风格提案、回读旧稿或明确关闭音乐时不访问播放器。随包提供的 `assets/gaoyuan.md` 是只读的公开歌单索引。个人核对结果保存在 `assets/music/library.md`，自定义目录优先。仅限选曲使用。不在项目根目录另建资料库，不在聊天中贴出歌单、统计或链接，不另交付音乐清单。只把选定的歌曲、备选和现场引导写进摄影师版 PPT。歌单来源和匹配依据保留在该 PPT 对应页的备注。
 
-1. 个人配置使用 `"music_library":"assets/music"`（相对 Skill 根目录），同时设置 music_owner、music_player。查看 `workflow.py start` 返回的 music_sync，或运行 `python3 scripts/music_library.py --status`，它只读本地 Markdown。
+1. 初次安装无需设置。使用汽水音乐时，内置索引与高源本地库按最后成功核实时间 verified_at 取较新的一份，同一时间优先本地。source 为 bundled 读内置，local 读本地。自选作者在 personal.json 另设 music_owner、music_player 和独立的 music_library 目录，不与内置索引混用。查看 `workflow.py start` 返回的 music_sync，或运行 `python3 scripts/music_library.py --status`，它只读本地 Markdown。
 2. `due=false` 时直接使用当前 id 和本地曲库，不打开汽水音乐，不改核对时间。每 15 天最多核对一次，按上一次检查时间加 15 × 24 小时计算。到期后在首次需要选曲时核对。没有拍摄任务时不唤起播放器。
 3. 只有 `due=true` 或首次缺库才按下文读取。若明确要求离线，跳过联网并使用已有数据。不得把旧快照重新当成本次线上结果。
 

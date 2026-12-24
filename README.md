@@ -1,14 +1,15 @@
 # Portrait Shoot Planner · 人像摄影策划
 
-**v0.7.1 · 公开试用，暂未授予开源许可**　[下载 v0.7.1 项目 ZIP](https://github.com/Cashche819/portrait-shoot-planner/archive/refs/tags/v0.7.1.zip) · [提交反馈](https://github.com/Cashche819/portrait-shoot-planner/issues/new?template=feedback.md) · [版本记录](CHANGELOG.md)
+**v0.7.2 · 公开试用，暂未授予开源许可**　[下载 v0.7.2 项目 ZIP](https://github.com/Cashche819/portrait-shoot-planner/archive/refs/tags/v0.7.2.zip) · [提交反馈](https://github.com/Cashche819/portrait-shoot-planner/issues/new?template=feedback.md) · [版本记录](CHANGELOG.md)
 
-## v0.7.1 双版拍摄策划
+## v0.7.2 双版拍摄策划与现场选曲
 
 每次完整策划会生成两份离线可编辑的 PPTX，客人看预期画面，摄影师带着参考图去勘景。
 
 - 客人版默认 7 页、16 张图。从摄影师版精选允许分享的人像，先看神情、动作、光线和环境，再对照照片选衣服，最后确认见面安排。
 - 摄影师版第 1 页看路线，第 2 页开始看参考。长椅、台阶、栏杆分别找远景、全景、中景、近景和特写。用不同姿势、角度和构图示范同一点怎么拍。按 150 张以上选片，至少保留 100 张独立人像。实景、空镜和裁切重复不算。常规三站将准备资料合并到最后四页，详细依据留在备注。
 - 线上勘景后先出提案和勘景草案。走过现场后，把照片、视频或笔记发给助手，它会按实测的光线、风向、退距和步行时间改图、改路线，核对完再出两份定稿。
+- 现场选曲默认参考汽水音乐上高源创建的公开歌单。安装包带有文字索引，不含音频、歌词或账号信息。助手按人物偏好、风向天气、地点、动作和风格选曲，只在摄影师版显示推荐。可指定其他播放器或关闭音乐。每 15 天到期后，在下次选曲时核对，无法访问时保留上次结果。详见[选曲说明](portrait-shoot-planner/references/music.md)。
 
 [双版使用说明](portrait-shoot-planner/references/editions.md) · [按点位找图](portrait-shoot-planner/references/elements.md) · [准备与选片](portrait-shoot-planner/references/field-book.md)
 
@@ -43,7 +44,12 @@ npx -y skills@1.12.2 add Cashche819/portrait-shoot-planner --skill portrait-shoo
 2. 在 WorkBuddy 中打开同一个项目，新建对话，发送下方试用口令。
 3. 若没有识别，先核对打开的目录和技能启用状态。这个 CLI 版本使用 `-a codebuddy`，不识别 `-a workbuddy`。参见 [WorkBuddy 项目配置](https://wb.tencentbuddy.com/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Project)。
 
-**从旧版升级**　先把技能目录里的 `assets/personal.json` 和 `assets/music/`（如有）备份到目录外，再运行上面的安装命令。安装后检查 `.codebuddy/skills/portrait-shoot-planner/VERSION`，版本号应与所选安装包一致。恢复个人配置后，新建对话试用。需要固定使用此版本时，请按下文用 ZIP 安装。
+### 更新已安装的 Skill
+
+1. 打开原来的拍摄项目。先把 `.codebuddy/skills/portrait-shoot-planner/` 里的 `assets/personal.json`、`assets/music/` 和自己另加的文件（如有）备份到技能目录外。重新安装可能清空旧目录。
+2. 用 npx 安装的用户，在**原项目根目录**重跑上面的安装命令，获取 GitHub 主分支最新版。其他客户端沿用上次的 `-a` 参数及安装范围。手动安装的用户下载本页顶部 ZIP，按下文替换内层技能文件夹。
+3. 恢复自己的配置和私人曲库。保留新版的 `assets/gaoyuan.md`，不要用旧版整个 assets 目录覆盖它。没有个人配置时跳过恢复。
+4. 检查 `.codebuddy/skills/portrait-shoot-planner/VERSION`，本版为 `0.7.2`。打开新对话试用。只需检查曲库时，在项目根目录执行 `python3 .codebuddy/skills/portrait-shoot-planner/scripts/music_library.py --status`，`bundled` 表示使用内置索引，`local` 表示使用本地核对结果。
 
 ### 试用口令
 

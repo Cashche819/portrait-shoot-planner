@@ -27,6 +27,7 @@
 !/portrait-shoot-planner/scripts/
 /portrait-shoot-planner/assets/*
 !/portrait-shoot-planner/assets/input.md
+!/portrait-shoot-planner/assets/gaoyuan.md
 !/portrait-shoot-planner/assets/profile.example.json
 
 # Local environments, browser state and photography material

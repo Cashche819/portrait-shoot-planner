@@ -57,12 +57,15 @@ def start(data, profile=None):
     pending=re.search(r'不知道|没(有)?(想好|确定|定|主意)|待(定|推荐|选)|未(定|选|确定)|不确定|拿不准|请推荐|你(来)?推荐|帮我选|不清楚|随便|都可以|还在考虑',style)
     state["status"]="READY" if style.strip().casefold() not in UNSET and not pending else "PROPOSE"
     state["kit"]=data.get("kit") or (profile or {}).get("kit") or "待确认"
-    player=data.get("music_player",(profile or {}).get("music_player"))
+    profile=profile or {}
+    player=data.get("music_player",profile.get("music_player",profile.get("default_music_player")))
     if player:
         state["music_player"]=player
-        if state["status"]=="READY" and (profile or {}).get("music_library"):
-            from music_library import status
-            state["music_sync"]=status(profile)
+        if state["status"]=="READY":
+            from music_library import music_profile, status
+            effective=music_profile(profile,player)
+            if effective.get("music_library"):
+                state["music_sync"]=status(effective)
     return state
 
 def main():
@@ -70,9 +73,8 @@ def main():
     cli.add_argument("source",type=Path,nargs="?",help="本地简报 JSON，不传则列出首轮问题")
     args=cli.parse_args()
     try:
-        p=Path(__file__).resolve().parents[1]/"assets"/"personal.json"
-        result=start(json.loads(args.source.read_text(encoding="utf8")) if args.source else {},
-                     json.loads(p.read_text(encoding="utf8")) if p.exists() else {})
+        from plan import config
+        result=start(json.loads(args.source.read_text(encoding="utf8")) if args.source else {},config())
     except (ValueError, OSError) as err:
         cli.error(str(err))
     print(json.dumps(result,ensure_ascii=False,indent=2))

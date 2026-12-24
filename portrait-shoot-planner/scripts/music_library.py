@@ -18,9 +18,33 @@ def require(ok, message):
 INTERVAL = timedelta(days=15)
 
 
+ASSETS=Path(__file__).resolve().parents[1]/'assets'
+
+
+def music_profile(profile, player):
+    """Only select the bundled catalog for Soda Music, unless the user configured one."""
+    if player=='汽水音乐' and 'music_library' not in profile and profile.get('music_owner','高源')=='高源':
+        return dict(profile,music_library='assets/music',music_owner='高源')
+    return profile
+
+
+def current_path(root, owner):
+    local=root/'library.md'
+    bundled=ASSETS/'gaoyuan.md'
+    if owner!='高源' or root.resolve()!=(ASSETS/'music').resolve() or not bundled.is_file():
+        return local
+    if not local.exists():
+        return bundled
+    previous=load(local)
+    require(previous['owner']==owner,'资料库作者不一致，请为个人曲库指定单独目录')
+    if datetime.fromisoformat(previous['verified_at']) < datetime.fromisoformat(load(bundled)['verified_at']):
+        return bundled
+    return local
+
+
 def library_dir(profile):
     root=Path(profile['music_library']).expanduser()
-    return root if root.is_absolute() else Path(__file__).resolve().parents[1]/root
+    return root if root.is_absolute() else ASSETS.parent/root
 
 
 def load(path):
@@ -102,7 +126,7 @@ def index_text(data):
 
 
 def status(profile, now=None):
-    path=library_dir(profile)/'library.md'
+    path=current_path(library_dir(profile),profile['music_owner'])
     if not path.exists():
         return dict(due=True,status='MISSING')
     data=load(path)
@@ -111,12 +135,14 @@ def status(profile, now=None):
     last=datetime.fromisoformat(check['checked_at'])
     now=now or datetime.now(timezone.utc)
     return dict(due=not timedelta(0)<=now-last<INTERVAL, next_check=(last+INTERVAL).isoformat(),
-                id=check['id'],verified_at=data['verified_at'],status=check['status'])
+                id=check['id'],verified_at=data['verified_at'],status=check['status'],
+                source='bundled' if path==ASSETS/'gaoyuan.md' else 'local')
 
 
 def sync(root, owner, snapshot=None, reason=None, confirm=False):
     path=root/'library.md'
-    old=load(path) if path.exists() else {}
+    previous=current_path(root,owner)
+    old=load(previous) if previous.exists() else {}
     require(not old or old['owner']==owner,'资料库作者不一致')
     now=datetime.now(timezone.utc).isoformat(timespec='seconds')
     check=dict(id=uuid.uuid4().hex,checked_at=now)
@@ -144,7 +170,7 @@ def sync(root, owner, snapshot=None, reason=None, confirm=False):
 
 
 def verify_music(profile, brief, sites):
-    library=load(library_dir(profile)/'library.md')
+    library=load(current_path(library_dir(profile),profile['music_owner']))
     check=library['check']
     require(library['owner']==profile['music_owner'] and check['id']==brief.get('music_check'),
             '请用本地曲库当前的 music_check 核对所选版本')
@@ -178,7 +204,7 @@ def verify_music(profile, brief, sites):
 
 def main():
     from plan import config
-    cfg=config()
+    cfg=music_profile(config(),'汽水音乐')
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('snapshot',nargs='?',type=Path)
     parser.add_argument('--status',action='store_true',help='仅读取本地核对状态')
