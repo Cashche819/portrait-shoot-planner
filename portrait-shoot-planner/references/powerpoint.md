@@ -17,6 +17,14 @@ python3 "$S/scripts/check_pptx.py" 现场方案.pptx --field field.json
 ```
 start 空输入返回 ASK 及问题，退出码 2。其余资料按 intake.md 核对。doctor 只检查依赖路径，网络登录与实际导出须单独验证。Python 3.9+ 和 Pillow。build 需要支持 Presentations 的本地 Codex 环境，自动找默认安装，可设置 NODE、PY、PRES、RUNTIME_NODE_MODULES 为对应绝对路径。PRES 包含 container_tools，Node 模块目录含 @oai/artifact-tool。没有该环境时用其他可用演示工具制作同等可编辑成果，依然检查实际文件。禁止把脚本当成方案交付。
 
+## 标题和正文复核
+
+成稿和改稿都按 [现场 PPT 的中文写法](wording.md) 复读。`audit` 的 `title_index` 按最终页序列出标题，`copy_review` 按页码和位置提示可能需要改的地方。先看整组标题，再对照图片判断。提示不打分、不代改，引用和指定片名照原文保留。改回原始输入再检查，别改生成的临时文件。其他工具制作的 PPT 也按同样方式逐页读。
+
+- 先看封面 front、目录 route、说明页 title 和 items、站名 name 与 heading。目录和站名一致，避免同一站所有动作页用同一个标题。
+- 动作页 rows[].name 用来找图，how 说落脚点和替代办法，refs[].angle 标取景，refs[].caption 直接对模特说，note 写给摄影师。不要为改标题去改 element、action、move 或受控分类。
+- 额外查看提案推荐、缺项说明和收尾。只在当次私有目录保留审稿记录，勿把审稿提示写进幻灯片。
+
 ## 风格未选定时
 
 使用同一 audit 和 build 命令，输入改为 proposal.json。填 mode 为 proposal，保留 brief、front、extra（只需要封面图）、sources、direction 和 recommend（首选及理由）。before 放 2–4 个不同标题的 style 视觉页，每页写 tip、label、links、photos，图不可重复。末页自动提示选择。只有摄影师选定后才将选择写回 brief.style 并制作现场版。禁止自动替摄影师决定。

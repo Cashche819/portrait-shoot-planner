@@ -97,7 +97,7 @@ def build(d,base,check_files=True,readback=False):
         for x in before:
             need(x.get('kind')=='style' and 'items' not in x and x.get('links') and len(x.get('photos',[]))>=2,'提案每个方向至少两图和来源')
         need(valid(d.get('direction')) and valid(d.get('recommend')),'写明方向依据及首选')
-        after=[dict(kind='choice',title='选一个最想留下的画面',items=[['首选和理由',d['recommend']],['可调整的部分',d['direction']]],photos=[])]
+        after=[dict(kind='choice',title='拍摄风格怎么选',items=[['首选和理由',d['recommend']],['可调整的部分',d['direction']]],photos=[])]
     elif modern:
         state=start(d['brief'],profile)
         need(state['status']=='READY','先完成问询和风格选择')

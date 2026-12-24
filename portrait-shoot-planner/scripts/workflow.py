@@ -5,6 +5,7 @@ from plan import read,build,need,config
 from intake import start
 from elements import queries
 from check_pptx import inspect
+from wording import review
 HERE=Path(__file__).resolve().parent
 def env():
     root=Path.home()/'.cache/codex-runtimes/codex-primary-runtime/dependencies'
@@ -45,6 +46,9 @@ def run(source,out):
     plan=build(d,source.parent)
     allow=isinstance(d.get("sina_request"),str) and bool(d["sina_request"].strip())
     blocked=source_mix(plan,allow)
+    plan['summary']['copy_review']=review(plan['pages'],d)
+    if out is None:
+        plan['summary']['title_index']=[f"{i}  {page['title']}" for i,page in enumerate(plan['pages'],1)]
     printj(plan['summary'])
     if out and blocked and not (d.get("draft") is True and "草案" in d["front"][0]):
         raise ValueError("新浪图文占多数，先补其他来源。摄影师明确指定时记录 sina_request")

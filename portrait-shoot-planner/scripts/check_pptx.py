@@ -55,7 +55,11 @@ def inspect(file,manifest=None):
             for no,(a,(text,images,notes)) in enumerate(zip(plan,pages),1):
                 def check(test,msg):
                     require(test,'第 '+str(no)+' 页 '+msg)
-                check(norm(a['title']) in text and len(images)==len(a['photos']),'标题或图片数')
+                title_ok=norm(a['title']) in text
+                if a.get('kind')=='choice' and d.get('mode')=='proposal':
+                    # Earlier proposals used a fixed closing title.
+                    title_ok=title_ok or '选一个最想留下的画面' in text
+                check(title_ok and len(images)==len(a['photos']),'标题或图片数')
                 for x in a['photos']:
                     if a['type'] in ('pose','comparison'):
                         check(norm(x['caption']) in text,'缺少对应口令')

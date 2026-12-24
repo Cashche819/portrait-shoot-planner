@@ -1,8 +1,23 @@
 # Portrait Shoot Planner · 人像摄影策划
 
-**v0.5.0 · 公开试用，暂未授予开源许可**　[下载项目 ZIP](https://github.com/Cashche819/portrait-shoot-planner/archive/refs/heads/main.zip) · [提交反馈](https://github.com/Cashche819/portrait-shoot-planner/issues/new?template=feedback.md) · [版本记录](CHANGELOG.md)
+**v0.5.1 · 公开试用，暂未授予开源许可**　[下载 v0.5.1 项目 ZIP](https://github.com/Cashche819/portrait-shoot-planner/archive/refs/tags/v0.5.1.zip) · [提交反馈](https://github.com/Cashche819/portrait-shoot-planner/issues/new?template=feedback.md) · [版本记录](CHANGELOG.md)
 
-给摄影师的拍前策划 Skill。从现场能看见的长椅、台阶、栏杆、建筑和光影出发，找模特能照着做的动作。每组参考把实景、摆姿示范、引导口令和摄影师机位放在同一页，现场用一份离线 PPTX 查阅。
+这套 Skill 帮摄影师做外拍策划。它先查场地，再按长椅、台阶、栏杆等现场元素找摆姿参考。实景照片、动作示范和机位提示放在同一页，整份 PPTX 可以离线查看和编辑。
+
+## v0.5.1 的现场用语
+
+以拍台阶坐姿为例，摄影师翻到这一页，就能把图下的话直接念给模特听。
+
+| 页面位置 | 示例 |
+| --- | --- |
+| 标题 | 台阶侧坐 |
+| 第一张图下 | 侧着坐，把一只脚放到下一级。 |
+| 第二张图下 | 手撑在身旁，回头看我。 |
+| 摄影师提示 | 站在台阶斜下方，镜头与模特的眼睛齐平。竖拍全身，脚下留一级台阶。 |
+
+导出前，助手会按页序通读标题，对照参考图检查口令。内置检查会提示同一场景下的重名标题、模糊的动作描述，以及写进模特口令的相机操作。助手结合画面判断哪些地方需要改，保留原话、拍摄参数和安全提醒。
+
+已安装 `humanizer` 时，助手会用它复核文案。没有安装也可以直接使用随包提供的[中文写作指南](portrait-shoot-planner/references/wording.md)。
 
 ## 快速安装
 
@@ -19,6 +34,8 @@ npx -y skills@1.12.2 add Cashche819/portrait-shoot-planner --skill portrait-shoo
 1. 看到 `Installed 1 skill` 后，确认项目中有 `.codebuddy/skills/portrait-shoot-planner/SKILL.md`。
 2. 在 WorkBuddy 中打开同一个项目，新建对话，发送下方试用口令。
 3. 若没有识别，先核对打开的目录和技能启用状态。这个 CLI 版本使用 `-a codebuddy`，不识别 `-a workbuddy`。参见 [WorkBuddy 项目配置](https://wb.tencentbuddy.com/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Project)。
+
+**从旧版升级**　先把技能目录里的 `assets/personal.json`（如有）备份到目录外，再运行上面的安装命令。安装后检查 `.codebuddy/skills/portrait-shoot-planner/VERSION`，本版应显示 `0.5.1`。恢复个人配置后，新建对话试用。需要固定使用此版本时，请按下文用 ZIP 安装。
 
 ### 试用口令
 
