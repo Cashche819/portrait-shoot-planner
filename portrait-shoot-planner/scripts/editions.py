@@ -1,5 +1,6 @@
 """Two independent presentations. Only opt-in fields and cleared media reach guests."""
 from datetime import date
+from pathlib import Path
 import re
 from elements import check, filled, SCALES, shot_queries
 from intake import UNSET
@@ -172,29 +173,31 @@ def client(d,base,check_files=True,boards=None,readback=False):
     check_stage(d)
     b=d['brief']
     when=date.fromisoformat(b['date']).strftime('%Y.%m.%d')+'   '+public_line(b['period'],22)
-    def line(k,n=47):
-        v=public_line(share.get(k),n)
+    def clean_text(value,n):
+        v=public_line(value,n)
         if not final:check(not re.search(r'已踩点|已实勘|已勘景|定稿|最终方案',v),'客人版不能提前承诺已实勘')
+        return v
+    def line(k,n=47):
+        v=clean_text(share.get(k),n)
         if final and k in ('meeting','route'):check(ready(v),'客人版集合与路线仍待定')
         return v
     meeting=line('meeting',32)
     if final:check(meeting==d['visit']['meeting'],'两版集合点不一致')
-    items=[
-        (line('title',12)+' · '+STAGES[stage(d)][1],
-         [['时间',when],['集合地点' if final else '拟集合地点',meeting],['想拍的画面',line('direction')],['拍摄顺序' if final else '预计路线',line('route')]]),
-        ('当天怎么穿',[['衣服和鞋',line('outfit')],['妆发',line('styling')],['随身带',line('bring')]]),
-        ('见面后怎么拍',[['先试几张',line('warmup')],['天气有变化',line('backup')],['出发前',line('confirm')]])]
+    modern='wardrobe' in share or share.get('source')=='client' or any(
+        k in share for k in ('schedule','fitting','choice'))
     photos=share.get('photos',[])
     check(isinstance(photos,list),'share.photos 应为按页精选的图片数组')
     own=share.get('source','references' if readback else 'portfolio')=='portfolio'
     clean=[]
     images=set()
     for x in photos:
-        check(x.get('share_ok') is True and allowed(x,False) and ready(x.get('license')) and
+        check(isinstance(x,dict) and x.get('share_ok') is True and allowed(x,False) and ready(x.get('license')) and
               '未获' not in x['license'] and '内部' not in x['license'],'图片缺客人版分享许可')
+        if modern:
+            check(filled(x.get('file')) and not Path(x['file']).is_absolute() and '..' not in Path(x['file']).parts,'客人图片使用项目内相对路径')
         t={k:x[k] for k in ['file','caption','credit','license','rights']}
         for k,n in [('caption',20),('credit',100),('license',160)]:public_line(t[k],n)
-        if x.get('local'):
+        if x.get('local') is True:
             check(x.get('allow_embed') is True,'本地资料缺嵌入许可')
             t['local']=True
         else:
@@ -208,12 +211,21 @@ def client(d,base,check_files=True,boards=None,readback=False):
                 check(im.format in ('JPEG','PNG') and not im.getexif() and not any(k in im.info for k in ('exif','xmp','comment','XML:com.adobe.xmp','photoshop')) and not getattr(im,'text',{}),'请清除客人版图片元数据')
                 t.update(mime=im.get_format_mimetype(),ratio=im.width/im.height)
                 im.load()
-                if own and 'stories' in share:
+                if modern or (own and 'stories' in share):
                     from plan import visual_key
                     key=visual_key(im)
                     check(key not in images,'客人版有重复或镜像作品，请重新选片')
                     images.add(key)
         clean.append(t)
+    if modern:
+        from guest import briefing
+        return briefing(share,clean,when,meeting,final,line,clean_text,d.get('weather_pending'))
+    # Earlier manifests are retained for deck readback and explicit reference projects.
+    items=[
+        (line('title',12)+' · '+STAGES[stage(d)][1],
+         [['时间',when],['集合地点' if final else '拟集合地点',meeting],['想拍的画面',line('direction')],['拍摄顺序' if final else '预计路线',line('route')]]),
+        ('当天怎么穿',[['衣服和鞋',line('outfit')],['妆发',line('styling')],['随身带',line('bring')]]),
+        ('见面后怎么拍',[['先试几张',line('warmup')],['天气有变化',line('backup')],['出发前',line('confirm')]])]
     if 'stories' in share:
         from compact import spreads
         if boards is None and not own:

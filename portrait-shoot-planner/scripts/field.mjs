@@ -100,7 +100,88 @@ const templates={
  dark:layout('横幅对照',[['标题',box(44,522,1174,82),style(32,false,cream)]],cover)
 };
 const digest=layout('摄影师速查',[['标题',box(41,15,1190,66),style(29,true)]]);
+// Fit a row or two rows between full-height portraits, without cropping or reordering.
+async function portfolioPage(p,refs){
+ const gap=9,W=1210,H=593,ratio=xs=>xs.reduce((s,t)=>s+t.ratio,0);
+ let best;
+ for(const left of [0,1])for(const right of [0,1]){
+  const middle=refs.slice(left,refs.length-right);
+  for(let split=1;split<=middle.length;split++){
+   const rows=[middle.slice(0,split),middle.slice(split)].filter(a=>a.length);
+   const side=(left?refs[0].ratio:0)+(right?refs.at(-1).ratio:0);
+   const width=h=>Math.min(W-side*h-(left+right)*gap,
+     (h-gap*(rows.length-1)+rows.reduce((s,r)=>s+(r.length-1)*gap/ratio(r),0))/rows.reduce((s,r)=>s+1/ratio(r),0));
+   const height=w=>rows.reduce((s,r)=>s+(w-gap*(r.length-1))/ratio(r),gap*(rows.length-1));
+   let low=0,high=H;
+   for(let it=0;it<24;it++){
+    const h=(low+high)/2;
+    if(height(W-side*h-(left+right)*gap)>h)low=h;else high=h;
+   }
+   const h=high,w=width(h);
+   const cells=[];
+   let x=(1280-side*h-w-(left+right)*gap)/2,y=94+(H-h)/2;
+   if(left){cells.push([refs[0],x,y,h*refs[0].ratio,h]);x+=h*refs[0].ratio+gap}
+   let top=y;
+   for(const row of rows){
+    let xx=x;
+    const ht=(w-gap*(row.length-1))/ratio(row);
+    for(const t of row){cells.push([t,xx,top,ht*t.ratio,ht]);xx+=ht*t.ratio+gap}
+    top+=ht+gap;
+   }
+   if(right)cells.push([refs.at(-1),x+w+gap,y,h*refs.at(-1).ratio,h]);
+   const min=Math.min(...cells.map(c=>Math.min(c[3],c[4])));
+   const score=cells.reduce((s,c)=>s+c[3]*c[4],0)+min*500;
+   if(min>=96&&(!best||best.score<score))best={cells,score};
+  }
+ }
+ if(!best)throw Error('作品宽高比差异过大，请重新精选');
+ for(const cell of best.cells)await pic(p,...cell);
+}
+const clientTitle=(name,x=48,w=1184)=>layout(name,[['标题',box(x,24,w,75),style(30,true,charcoal)]],cover);
+const clientLayouts={
+ right:clientTitle('本人照片与准备',588,650),left:clientTitle('试拍说明',46,644),
+ full:clientTitle('拍前沟通'),hero:layout('客人封面',[['标题',box(586,152,659,104),style(32,true,charcoal)]],cover),
+ plain:layout('文字封面',[['标题',box(78,152,1124,104),style(39,true,charcoal)]],cover)
+};
+async function clientPage(a){
+ const k=a.kind,img=a.photos[0],left=k==='guidance',first=k==='clientCover';
+ const template=first?(img?'hero':'plain'):(!img||k==='portfolio'?'full':left?'left':'right');
+ const p=clientLayouts[template](a.title),rows=a.items;
+ p.background.fill='#FBF9F5';
+ const put=(s,x,y,w,h,size,bold=false,col=charcoal)=>text(p,'说明',s,x,y,w,h,style(size,bold,col));
+ if(k==='portfolio'){
+  await portfolioPage(p,a.photos);
+ }else if(k==='itinerary'){
+  put(rows[0][0],50,110,1180,54,21,true,red);
+  put(rows[1][0],50,169,1180,60,18);
+  const steps=rows.slice(2,-3);
+  steps.forEach(([t,s],i)=>{
+   put(t,50,246+i*61,152,58,16,true);put(s,210,246+i*61,515,58,15);
+  });
+  rows.slice(-3,-1).forEach(([t,s],i)=>{
+   put(t,755,248+i*184,480,41,18,true,red);put(s,755,291+i*184,480,128,16);
+  });
+  put(rows.at(-1)[0],50,623,1182,78,16,false,grey);
+ }else{
+  if(img)await pic(p,img,left?740:0,0,540,720);
+  const x=img?(left?46:588):first?78:48,w=img?644:1100;
+  if(first){
+   put(rows[0][0],x,60,w,74,18,true,red);
+   put(rows[1][0],x,295,w,73,20);
+   put(rows[2][0],x,433,w,189,19);
+  }else{
+   const wardrobe=k==='wardrobe',pitch=wardrobe?117:182;
+   rows.forEach(([t,s],i)=>{
+    const y=(wardrobe?111:125)+i*pitch;
+    put(t,x,y,w,37,wardrobe?17:19,true,red);
+    put(s,x,y+38,w,wardrobe?76:114,wardrobe?16:17);
+   });
+  }
+ }
+ return p;
+}
 async function spreadPage(a){
+ if(['clientCover','guidance','portfolio','wardrobe','preparation','itinerary'].includes(a.kind)&&a.type==='show')return clientPage(a);
  const guest=a.type==='show',k=a.kind,refs=a.photos,rows=a.items;
  const dark=k==='story'&&refs.reduce((sum,t)=>sum+t.ratio,0)>3.25;
  const p=guest?templates[dark?'dark':k](a.title):digest(a.title);

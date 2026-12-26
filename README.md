@@ -1,12 +1,20 @@
 # Portrait Shoot Planner · 人像摄影策划
 
-**v0.7.3 · 公开试用，暂未授予开源许可**　[下载 v0.7.3 项目 ZIP](https://github.com/Cashche819/portrait-shoot-planner/archive/refs/tags/v0.7.3.zip) · [提交反馈](https://github.com/Cashche819/portrait-shoot-planner/issues/new?template=feedback.md) · [版本记录](CHANGELOG.md)
+**v0.9.0 · 公开试用，暂未授予开源许可**　[下载 v0.9.0 项目 ZIP](https://github.com/Cashche819/portrait-shoot-planner/archive/refs/tags/v0.9.0.zip) · [提交反馈](https://github.com/Cashche819/portrait-shoot-planner/issues/new?template=feedback.md) · [版本记录](CHANGELOG.md)
 
-## v0.7.3 客人版用自己的往期作品
+## 客人拍前看什么，摄影师现场看什么
 
-完整策划包含两份离线可编辑的 PPTX。客人可以先看看这次想拍的画面，摄影师带着另一份去勘景。
+完整策划包含两份可编辑的 PPTX。客人版默认 6 页，先让客人看见自己，知道怎么准备和现场如何配合。
 
-- 客人版通常用 7 页、16 张图。先从摄影师指定且获准向新客人展示的作品中，挑出最贴近本次风格的照片。开场写想为她拍下的瞬间，场景页写她可以怎样自在地参与，末页集中放时间、地点、路线和天气备选。作品少就缩短提案，没有合适的作品时先出摄影师版，不自动用网图补位。
+1. **封面**用获准放进文件的客人本人照片，写清时间、地点和拍摄方向。
+2. **现场怎么拍**说明试拍、示范、一起看回放和调整角度的安排。
+3. **往期作品**只在这一页拼图，最多 5 张获准展示的自摄作品。缺作品省略这页。
+4. **穿搭建议**用衣物实拍或无人平铺示意图。结合地面和光线、分时气温和风雨、背景配色、个人偏好或发型，解释搭配、穿法和备选。
+5. **出门前的准备**讲清试穿、妆发、鞋和随身物品。
+6. **集合与行程**把时间、地点、联系、休息、天气预案和拍摄边界放在同一页，方便截图。
+
+本人照片可用于封面、试拍和准备页。缺图时保留必要说明，不用网图或往期作品补位。
+
 - 摄影师版第 1 页看路线，第 2 页开始看参考。长椅、台阶、栏杆分别找远景、全景、中景、近景和特写。用不同姿势、角度和构图示范同一点怎么拍。按 150 张以上选片，至少保留 100 张独立人像。实景、空镜和裁切重复不算。常规三站将准备资料合并到最后四页，详细依据留在备注。
 - 线上勘景后先出提案和勘景草案。走过现场后，把照片、视频或笔记发给助手，它会按实测的光线、风向、退距和步行时间改图、改路线，核对完再出两份定稿。
 - 现场选曲默认参考汽水音乐上高源创建的公开歌单。安装包带有文字索引，不含音频、歌词或账号信息。助手按人物偏好、风向天气、地点、动作和风格选曲，只在摄影师版显示推荐。可指定其他播放器或关闭音乐。每 15 天到期后，在下次选曲时核对，无法访问时保留上次结果。详见[选曲说明](portrait-shoot-planner/references/music.md)。
@@ -49,7 +57,7 @@ npx -y skills@1.12.2 add Cashche819/portrait-shoot-planner --skill portrait-shoo
 1. 打开原来的拍摄项目。先把 `.codebuddy/skills/portrait-shoot-planner/` 里的 `assets/personal.json`、`assets/music/` 和自己另加的文件（如有）备份到技能目录外。重新安装可能清空旧目录。
 2. 用 npx 安装的用户，在**原项目根目录**重跑上面的安装命令，获取 GitHub 主分支最新版。其他客户端沿用上次的 `-a` 参数及安装范围。手动安装的用户下载本页顶部 ZIP，按下文替换内层技能文件夹。
 3. 恢复自己的配置和私人曲库。保留新版的 `assets/gaoyuan.md`，不要用旧版整个 assets 目录覆盖它。没有个人配置时跳过恢复。
-4. 检查 `.codebuddy/skills/portrait-shoot-planner/VERSION`，本版为 `0.7.3`。打开新对话试用。只需检查曲库时，在项目根目录执行 `python3 .codebuddy/skills/portrait-shoot-planner/scripts/music_library.py --status`，`bundled` 表示使用内置索引，`local` 表示使用本地核对结果。
+4. 检查 `.codebuddy/skills/portrait-shoot-planner/VERSION`，本版为 `0.9.0`。打开新对话试用。只需检查曲库时，在项目根目录执行 `python3 .codebuddy/skills/portrait-shoot-planner/scripts/music_library.py --status`，`bundled` 表示使用内置索引，`local` 表示使用本地核对结果。
 
 ### 试用口令
 
@@ -85,7 +93,7 @@ npx -y skills@1.12.2 add ./portrait-shoot-planner -a codebuddy --copy -y
 
 ## 第一次拍摄
 
-助手先核对拍摄对象、具体地点、当地日期和时段。可补充风格、服装、器材和 3–5 张本人满意的旧照，没有旧照也能开始。客人的旧照默认只用于了解偏好。制作客人版时，请另行指定可展示的往期作品或本地作品集目录。勿把真实照片或简报提交到本仓库。
+助手先核对拍摄对象、具体地点、当地日期和时段。可补充风格、服装、器材和 3–5 张本人满意的旧照，没有旧照也能开始。请区分只供分析的旧照、可以放进发给本人文件的照片、摄影师获准给这位客人看的作品。勿把真实照片或简报提交到本仓库。
 
 > 周日下午 15:30–17:30 拍一位经验较少的女生，地点是我接下来提供的公园。喜欢自然回眸，单套衣服，只拍室外。请先检查还缺什么资料。
 
@@ -101,7 +109,7 @@ npx -y skills@1.12.2 add ./portrait-shoot-planner -a codebuddy --copy -y
 ## 依赖和功能边界
 
 - **基础检查**　Python 3.9+。需要图像校验时安装 Pillow，站内检索还需 Google Chrome 和 Playwright。以下命令在解压或克隆后的仓库根目录执行，建议使用独立虚拟环境。Windows 可按环境将 `python3` 换成 `py`。
-- **站内检索**　[小红书与微信公众号](portrait-shoot-planner/references/social-search.md) 中，自动检索仅限微信公众号文章。小红书只用站外索引及手动提供的资料，禁止模拟真人操作。站点受限时应说明缺口。气象预报另需联网，已生成的 PPTX 不会自动更新。
+- **找图**　默认不登录、不付费。通过[公开索引](portrait-shoot-planner/references/social-search.md)找小红书和微信候选。微信卡片不能证明是贴图，场景词到整组高清原图的流程仍未完整验证。验证、限流或拒绝访问时停止对应来源。气象预报另需联网，已生成的 PPTX 不会自动更新。
 - **导出 PPTX**　默认模板依赖 Codex 演示环境中的 `@oai/artifact-tool` 和 `container_tools`，本仓库不附带该运行时。其他 Agent 可使用自身可用的 PPTX 工具，具体效果需实测。参见 [制作与验收](portrait-shoot-planner/references/powerpoint.md)。
 
 ```sh

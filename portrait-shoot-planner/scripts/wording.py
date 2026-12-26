@@ -27,6 +27,10 @@ def review(pages, data):
                 flag(field, '核对是否有具体动作或画面依据，保留原话')
 
         read('标题', title)
+        if kind=='show' and page.get('kind') in ('clientCover','guidance','wardrobe','preparation','itinerary'):
+            visible=' '.join([title,*[v for row in page['items'] for v in row]])
+            if CAMERA.search(visible) or re.search(r'赴约|约会|心动|只属于你|做我的|奔赴|请务必配合|大片保证|最美的你|交给我就好',visible):
+                flag('客人版','删掉亲密设定、宣传和技术术语，说明怎样试拍、准备或调整')
         if kind=='show' and page.get('kind') in ('welcome','story'):
             invitation=' '.join([title,*[v for row in page['items'] for v in row]])
             if CAMERA.search(invitation) or re.search(r'请务必|必须|届时|按要求|注意事项|按时抵达|拍摄流程|配合摄影师|拍摄须知|情绪价值|做最好的自己|松弛感拉满',invitation):

@@ -50,13 +50,12 @@ def run(source,out):
         d.setdefault('stage','scout')
     plan=build(d,source.parent,audit_only=out is None)
     guest=None
-    if paired and ('digest' not in d or 'stories' not in (d.get('share') or {})):
-        message='生成双版需先整理 digest 四页摘要和 share.stories 场景精选，见 references/editions.md'
+    share=d.get('share') or {}
+    custom_refs=share.get('source')=='references' and 'stories' in share
+    if paired and ('digest' not in d or ('wardrobe' not in share and not custom_refs)):
+        message='请先整理 digest 和新版客人版 share.wardrobe，旧作品按授权重新分组，见 references/editions.md'
         need(out is None,message)
         plan['summary']['warnings'].append(message)
-    elif paired and d['share'].get('photos')==[] and d['share'].get('source','portfolio')=='portfolio':
-        plan['summary']['warnings'].append('缺少获准展示的往期作品，本次仅生成摄影师版，客人版待补图')
-        plan['summary']['guest']={'status':'NEEDS_PORTFOLIO','pictures':0,'slides':0}
     elif paired:
         guest=client(d,source.parent,boards=plan["pages"])
         guest['summary']['copy_review']=review(guest['pages'],{})
@@ -79,8 +78,6 @@ def run(source,out):
         jobs=[(out.with_name(out.stem+'-摄影师版-'+pro+'.pptx'),plan,False)]
         if guest:
             jobs.append((out.with_name(out.stem+'-客人版-'+label+'.pptx'),guest,True))
-        else:
-            print('客人版待补往期作品，本次仅导出摄影师版。')
     need(all(not target.exists() for target,_,_ in jobs),'已有同名文件，请换版本名')
     out.parent.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='pair-',dir=source.parent) as scratch:
